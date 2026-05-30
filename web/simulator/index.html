@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>馬太鞍溪完整模擬器（Google 地圖）</title>
+  <title>CivicSimulator 主模擬器</title>
   <style>
     :root {
-      --bg: #eef6f2;
-      --card: #ffffffee;
-      --line: #c9ddda;
-      --ink: #15333a;
-      --btn: #0d7b68;
-      --btn2: #0ea587;
+      --bg: #f3f7f5;
+      --card: #ffffff;
+      --ink: #16333a;
+      --muted: #557077;
+      --line: #d3e2de;
+      --accent: #0d7f70;
+      --accent2: #15a288;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(1200px 500px at 0% 0%, #f6fbff 0%, transparent 55%), linear-gradient(140deg, #edf5ff, var(--bg));
       color: var(--ink);
+      background: radial-gradient(1000px 500px at 0% 0%, #edf7ff 0%, transparent 60%),
+                  linear-gradient(140deg, #f4fbf8, var(--bg));
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
     .wrap {
-      max-width: 1280px;
+      max-width: 1250px;
       margin: 0 auto;
       padding: 18px;
       display: grid;
@@ -32,148 +34,214 @@
       background: var(--card);
       border: 1px solid #fff;
       border-radius: 14px;
-      box-shadow: 0 12px 24px #607a7433;
-      padding: 14px;
+      box-shadow: 0 10px 24px #52706b22;
     }
-    .title { grid-column: 1 / -1; }
-    h1 { margin: 0; font-size: 28px; letter-spacing: .02em; }
-    .sub { margin-top: 6px; font-size: 14px; color: #3a5960; }
-    label { display:block; margin: 10px 0 6px; font-size:13px; font-weight:700; }
+    .title {
+      grid-column: 1 / -1;
+      padding: 16px;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .sub { margin-top: 6px; color: var(--muted); font-size: 14px; }
+
+    .left {
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    label { font-size: 13px; font-weight: 700; margin-top: 6px; }
     input, select, textarea, button {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 10px;
       font: inherit;
     }
-    textarea { min-height: 78px; resize: vertical; }
+    textarea { min-height: 84px; resize: vertical; }
     button {
       border: 0;
-      background: linear-gradient(90deg, var(--btn), var(--btn2));
       color: #fff;
-      font-weight: 800;
       cursor: pointer;
-      margin-top: 12px;
+      font-weight: 800;
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
     }
-    button:hover { filter: brightness(1.05); }
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-      filter: grayscale(0.2);
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .menu-links {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .status {
-      margin-top: 10px;
-      background: #11262d;
-      color: #cce5ea;
+    .menu-links a {
+      display: block;
+      width: 100%;
+      text-align: center;
+      color: #173f35;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid #72d4b0;
+      border-radius: 10px;
+      padding: 10px;
+      background: linear-gradient(90deg, #69cfa9, #8bdfbf);
+    }
+    .menu-links a:hover {
+      filter: brightness(1.02);
+    }
+
+    .info {
+      margin-top: 8px;
+      background: #f2f9f7;
+      border: 1px solid #d5ebe5;
       border-radius: 10px;
       padding: 10px;
       font-size: 12px;
-      min-height: 72px;
+      color: #295058;
+      line-height: 1.6;
+    }
+
+    .status {
+      margin-top: 8px;
+      border: 1px solid #d9e8ee;
+      background: #f2f8fc;
+      color: #274a55;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
       white-space: pre-wrap;
+      min-height: 88px;
       font-family: Consolas, "IBM Plex Mono", monospace;
     }
-    .map-panel { padding: 0; overflow: hidden; }
-    #map { width: 100%; height: 620px; }
+
+    .links { margin-top: 8px; font-size: 13px; }
+    .links a { color: #0d6788; text-decoration: none; font-weight: 700; }
+    .links a:hover { text-decoration: underline; }
+
+    .right { overflow: hidden; }
     .toolbar {
-      padding: 10px 14px;
-      border-bottom: 1px solid #d6e9e6;
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .metric-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(120px, 1fr));
-      gap: 10px;
-      align-items: center;
+      gap: 8px;
     }
-    .metric { background: #f7fcfb; border: 1px solid #d6e9e6; border-radius: 10px; padding: 8px; }
-    .metric .k { font-size: 11px; color: #4f7377; }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fcfb;
+    }
+    .metric .k { color: var(--muted); font-size: 11px; }
     .metric .v { font-size: 15px; font-weight: 800; }
-    .playbar {
-      grid-column: 1 / -1;
-      display: flex; gap: 8px; align-items: center;
-      padding-top: 2px;
-    }
-    .viewbar {
-      grid-column: 1 / -1;
+
+    .view-row {
       display: flex;
       gap: 8px;
-      align-items: center;
       flex-wrap: wrap;
+      align-items: center;
     }
-    .viewbar button {
-      width: auto;
-      padding: 6px 10px;
-      margin-top: 0;
+    .chip {
+      border: 1px solid #c8ddda;
       border-radius: 8px;
+      background: #edf6f3;
+      color: #204d54;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
-      background: #e9f4f2;
-      color: #17454f;
-      border: 1px solid #c6ddda;
+      cursor: pointer;
     }
-    .playbar input[type=range] { flex: 1; }
-    .links { margin-top: 8px; font-size: 13px; }
-    .links a { color: #0f7164; text-decoration: none; font-weight: 700; }
-    .links a:hover { text-decoration: underline; }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    #map { width: 100%; height: 620px; }
+    #nomap {
+      display: none;
+      padding: 16px;
+      border-top: 1px dashed #d7c68a;
+      background: #fff8dd;
+      color: #6a5700;
+      line-height: 1.6;
+      font-size: 13px;
+      min-height: 260px;
+    }
+
     @media (max-width: 980px) {
       .wrap { grid-template-columns: 1fr; }
-      #map { height: 460px; }
-      .toolbar { grid-template-columns: 1fr 1fr; }
+      .metric-row { grid-template-columns: 1fr 1fr; }
+      #map { height: 420px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="panel title">
-      <h1>馬太鞍溪完整模擬器（Google 地圖）</h1>
-      <div class="sub">通報 -> 模擬 -> 路線 -> 事件 -> 資源媒合</div>
+      <h1>CivicSimulator 主模擬器</h1>
+      <div class="sub">通報 -> 風險模擬 -> 路線建議。若沒設定地圖金鑰，會自動進入無地圖模式。</div>
     </section>
 
-    <section class="panel">
+    <section class="panel left">
       <label>通報地址</label>
       <input id="address" value="花蓮縣光復鄉馬太鞍溪下游" />
-      <label>事件階段</label>
-      <select id="phase">
-        <option value="watch">watch</option>
-        <option value="warning" selected>warning</option>
-        <option value="evacuation">evacuation</option>
-      </select>
-      <label>雨量等級</label>
+
+      <label>降雨情境</label>
       <select id="rainfall">
         <option value="light">light</option>
         <option value="moderate" selected>moderate</option>
         <option value="heavy">heavy</option>
       </select>
-      <label>備註</label>
-      <textarea id="note">google map simulator run</textarea>
-      <button id="runBtn" disabled>執行完整模擬</button>
-      <div class="status" id="status">初始化中...</div>
+
+      <button id="runBtn" disabled>開始模擬</button>
+
+      <div class="menu-links">
+        <a href="/simulator/modular.html" target="_blank">功能積木工作台</a>
+      </div>
+
+      <div class="info" id="modeInfo">初始化中...</div>
+      <div class="status" id="status">尚未執行</div>
       <div class="links" id="links"></div>
     </section>
 
-    <section class="panel map-panel">
+    <section class="panel right">
       <div class="toolbar">
-        <div class="metric"><div class="k">Simulation ID</div><div class="v" id="simId">-</div></div>
-        <div class="metric"><div class="k">Incident ID</div><div class="v" id="incId">-</div></div>
-        <div class="metric"><div class="k">Matched</div><div class="v" id="matchNum">0</div></div>
-        <div class="metric"><div class="k">Current Step</div><div class="v" id="stepTxt">0</div></div>
-        <div class="viewbar">
-          <strong>地圖視圖</strong>
-          <button id="viewRoadmap" type="button">Roadmap</button>
-          <button id="viewTerrain" type="button">Terrain</button>
-          <button id="viewSatellite" type="button">Satellite</button>
-          <button id="tiltOff" type="button">2D</button>
-          <button id="tiltOn" type="button">Tilt 45°</button>
+        <div class="metric-row">
+          <div class="metric"><div class="k">Simulation ID</div><div class="v" id="simId">-</div></div>
+          <div class="metric"><div class="k">Incident ID</div><div class="v" id="incId">-</div></div>
+          <div class="metric"><div class="k">Matched</div><div class="v" id="matchNum">0</div></div>
+          <div class="metric"><div class="k">Current Step</div><div class="v" id="stepTxt">0</div></div>
         </div>
-        <div class="playbar">
+        <div class="view-row">
+          <button class="chip" id="viewRoadmap" type="button">Roadmap</button>
+          <button class="chip" id="viewTerrain" type="button">Terrain</button>
+          <button class="chip" id="viewSatellite" type="button">Satellite</button>
+          <button class="chip" id="tiltOff" type="button">2D</button>
+          <button class="chip" id="tiltOn" type="button">Tilt 45°</button>
+        </div>
+        <div class="range-row">
           <span>時間步</span>
           <input id="stepRange" type="range" min="0" max="0" value="0" />
+          <strong id="stepLabel">0</strong>
         </div>
       </div>
       <div id="map"></div>
+      <div id="nomap"></div>
     </section>
   </div>
 
   <script>
-    let map = null;
     let gm = null;
+    let map = null;
     let cfg = null;
     let runData = null;
     let hazard = null;
@@ -191,19 +259,23 @@
 
     const runBtn = document.getElementById("runBtn");
     const statusEl = document.getElementById("status");
+    const modeInfoEl = document.getElementById("modeInfo");
     const simIdEl = document.getElementById("simId");
     const incIdEl = document.getElementById("incId");
     const matchNumEl = document.getElementById("matchNum");
     const stepTxtEl = document.getElementById("stepTxt");
+    const stepLabelEl = document.getElementById("stepLabel");
     const stepRangeEl = document.getElementById("stepRange");
     const linksEl = document.getElementById("links");
+    const mapEl = document.getElementById("map");
+    const noMapEl = document.getElementById("nomap");
 
     function setStatus(msg) { statusEl.textContent = msg; }
     function setRunEnabled(enabled) { runBtn.disabled = !enabled; }
 
     async function fetchConfig() {
       const res = await fetch("/v1/simulator/config");
-      if (!res.ok) throw new Error("無法讀取模擬器設定");
+      if (!res.ok) throw new Error(`讀取設定失敗：HTTP ${res.status}`);
       return res.json();
     }
 
@@ -239,12 +311,14 @@
       for (const poly of hazardPolygons) poly.setMap(null);
       hazardPolygons = [];
     }
+
     function clearRoute() {
       if (routePolyline) routePolyline.setMap(null);
       routePolyline = null;
       for (const p of altRoutePolylines) p.setMap(null);
       altRoutePolylines = [];
     }
+
     function clearMarkers() {
       if (incidentMarker) incidentMarker.setMap(null);
       if (shelterMarker) shelterMarker.setMap(null);
@@ -253,9 +327,13 @@
     }
 
     function drawStep(step) {
-      if (!hazard || !map) return;
+      if (!hazard) return;
+      stepTxtEl.textContent = String(step);
+      stepLabelEl.textContent = String(step);
+      if (!mapReady || !map) return;
+
       clearHazard();
-      const features = hazard.features.filter(f => Number(f.properties.time_step) === Number(step));
+      const features = hazard.features.filter((f) => Number(f.properties.time_step) === Number(step));
       for (const f of features) {
         const ring = f.geometry?.coordinates?.[0] || [];
         const path = ring.map(([lng, lat]) => ({ lat, lng }));
@@ -272,12 +350,12 @@
         });
         hazardPolygons.push(poly);
       }
-      stepTxtEl.textContent = String(step);
     }
 
     function drawRoute() {
+      if (!mapReady || !map) return;
       clearRoute();
-      if (!route?.primary_route?.geometry?.coordinates?.length || !map) return;
+      if (!route?.primary_route?.geometry?.coordinates?.length) return;
       const primaryPath = route.primary_route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
       routePolyline = new gm.Polyline({
         map,
@@ -301,14 +379,17 @@
     }
 
     function drawMarkers() {
+      if (!mapReady || !map) return;
       clearMarkers();
-      if (!runData?.incident || !map) return;
+      if (!runData?.incident) return;
+
       incidentMarker = new gm.Marker({
         map,
         position: { lat: runData.incident.lat, lng: runData.incident.lng },
         title: `Incident ${runData.incident.incident_id}`,
         label: "I",
       });
+
       const shelter = runData.route?.shelter_target?.geometry?.coordinates;
       if (shelter?.length === 2) {
         shelterMarker = new gm.Marker({
@@ -320,12 +401,31 @@
       }
     }
 
+    function renderNoMapSummary(stepSet) {
+      if (!hazard) return;
+      const meta = hazard.meta || {};
+      const eta = meta.eta_by_zone || [];
+      const lines = [
+        "目前為無地圖模式（未設定 GOOGLE_MAPS_API_KEY）。",
+        "但你仍可完整檢視模擬成果。",
+        "",
+        `時間步數：${stepSet.length}`,
+        `情境：${meta.scenario_id || "-"}`,
+      ];
+
+      if (eta.length) {
+        lines.push("", "高風險格數趨勢（每步）：");
+        for (const item of eta.slice(0, 8)) {
+          lines.push(`- step ${item.time_step}: ${item.high_risk_cells} cells`);
+        }
+      }
+
+      noMapEl.style.display = "block";
+      noMapEl.textContent = lines.join("\n");
+    }
+
     async function runSimulation() {
       if (running) return;
-      if (!mapReady || !map) {
-        setStatus("地圖尚未載入完成，請確認 API key 並稍候重試。");
-        return;
-      }
       running = true;
       setRunEnabled(false);
       try {
@@ -333,25 +433,26 @@
           reporter_channel_id: "simulator-ui",
           address_text: document.getElementById("address").value.trim(),
           incident_type: "barrier_lake",
-          note: document.getElementById("note").value.trim(),
+          note: "simulator run",
           scenario_id: "mataian_202509",
           rainfall_level: document.getElementById("rainfall").value,
-          event_phase: document.getElementById("phase").value,
+          event_phase: "warning",
           auto_create_incident: true,
           auto_match_resource_types: ["rescue_team", "evac_bus"],
-          wait_timeout_seconds: 30
+          wait_timeout_seconds: 30,
         };
 
-        setStatus("執行中：通報 -> 模擬 -> 事件 -> 資源媒合 ...");
+        setStatus("執行中：通報 -> 模擬 -> 風險分析 -> 撤離建議...");
         const resp = await fetch("/v1/simulator/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
         if (!resp.ok) {
-          setStatus(`執行失敗：HTTP ${resp.status}`);
+          setStatus(`模擬失敗：HTTP ${resp.status}`);
           return;
         }
+
         runData = await resp.json();
         simIdEl.textContent = runData.simulation.simulation_id;
         incIdEl.textContent = runData.incident?.incident_id || "-";
@@ -362,35 +463,39 @@
           setStatus(`讀取 hazard 失敗：HTTP ${hazardResp.status}`);
           return;
         }
+
         hazard = (await hazardResp.json()).feature_collection;
         route = runData.route || null;
 
-        const stepSet = [...new Set(hazard.features.map(f => Number(f.properties.time_step)))].sort((a, b) => a - b);
+        const stepSet = [...new Set(hazard.features.map((f) => Number(f.properties.time_step)))].sort((a, b) => a - b);
         stepRangeEl.min = "0";
         stepRangeEl.max = String(Math.max(0, stepSet.length - 1));
         stepRangeEl.value = "0";
 
         const center = { lat: runData.report.normalized.lat, lng: runData.report.normalized.lng };
-        if (map) {
+        if (mapReady && map) {
           map.setCenter(center);
           map.setZoom(14);
+          drawStep(stepSet[0] ?? 0);
+          drawRoute();
+          drawMarkers();
+          noMapEl.style.display = "none";
+        } else {
+          renderNoMapSummary(stepSet);
         }
-
-        drawStep(stepSet[0] ?? 0);
-        drawRoute();
-        drawMarkers();
 
         setStatus(`完成：${runData.message}\nstatus=${runData.simulation.status}\nscenario=${runData.report.scenario_id}`);
         linksEl.innerHTML = `
-          <a target="_blank" href="/v1/simulations/${runData.simulation.simulation_id}/hazard.csv">下載 Hazard CSV</a> |
-          <a target="_blank" href="/v1/simulations/${runData.simulation.simulation_id}/replay">查看 Replay JSON</a> |
-          <a target="_blank" href="/v1/incidents.csv?scenario_id=mataian_202509">下載 Incident CSV</a>
+          <a target="_blank" href="/simulator/results.html?simulation_id=${runData.simulation.simulation_id}">結果頁</a> |
+          <a target="_blank" href="/v1/simulations/${runData.simulation.simulation_id}/hazard.csv">Hazard CSV</a> |
+          <a target="_blank" href="/v1/simulations/${runData.simulation.simulation_id}/replay">Replay JSON</a> |
+          <a target="_blank" href="/v1/incidents.csv?scenario_id=mataian_202509">Incident CSV</a>
         `;
       } catch (err) {
         setStatus(`錯誤：${err.message}`);
       } finally {
         running = false;
-        setRunEnabled(mapReady);
+        setRunEnabled(true);
       }
     }
 
@@ -399,10 +504,7 @@
       drawStep(idx);
     });
 
-    runBtn.addEventListener("click", () => {
-      runSimulation();
-    });
-
+    runBtn.addEventListener("click", () => runSimulation());
     document.getElementById("viewRoadmap").addEventListener("click", () => map?.setMapTypeId("roadmap"));
     document.getElementById("viewTerrain").addEventListener("click", () => map?.setMapTypeId("terrain"));
     document.getElementById("viewSatellite").addEventListener("click", () => map?.setMapTypeId("satellite"));
@@ -411,12 +513,6 @@
       if (!map) return;
       map.setMapTypeId("satellite");
       map.setTilt(45);
-      setTimeout(() => {
-        const t = map.getTilt() || 0;
-        if (t < 40) {
-          setStatus("已切換 Satellite，但目前縮放層級或區域不支援 45°，請放大後再試。");
-        }
-      }, 250);
     });
 
     async function bootstrap() {
@@ -425,17 +521,25 @@
         cfg = await fetchConfig();
         if (!cfg.google_maps_enabled || !cfg.google_maps_api_key) {
           mapReady = false;
-          setStatus("尚未設定 GOOGLE_MAPS_API_KEY。請在 .env 設定後重啟伺服器。");
+          mapEl.style.display = "none";
+          modeInfoEl.textContent = "模式：無地圖模式（未設定 GOOGLE_MAPS_API_KEY）。可完整執行模擬與輸出。";
+          setStatus("系統已就緒（無地圖模式）。");
+          setRunEnabled(true);
           return;
         }
+
         gm = await loadGoogleMaps(cfg.google_maps_api_key);
         initMap(cfg.default_center, cfg.google_maps_map_id);
+        mapEl.style.display = "block";
+        modeInfoEl.textContent = "模式：Google 地圖版（已啟用）。";
+        setStatus("系統已就緒（地圖模式）。");
         setRunEnabled(true);
-        setStatus("Google 地圖載入完成，可以執行模擬。");
       } catch (err) {
         mapReady = false;
-        setRunEnabled(false);
-        setStatus(`初始化失敗：${err.message}`);
+        mapEl.style.display = "none";
+        modeInfoEl.textContent = "模式：無地圖模式（地圖初始化失敗）。";
+        setStatus(`地圖初始化失敗，已切換無地圖模式：${err.message}`);
+        setRunEnabled(true);
       }
     }
 
@@ -443,4 +547,3 @@
   </script>
 </body>
 </html>
-

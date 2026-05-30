@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     open_meteo_base_url: str = "https://api.open-meteo.com/v1/forecast"
     open_meteo_timezone: str = "Asia/Taipei"
     cwa_api_base_url: str = "https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001"
+    cwa_typhoon_api_base_url: str = "https://opendata.cwa.gov.tw/api/v1/rest/datastore/W-C0034-005"
     cwa_authorization: str = ""
 
     simulation_steps: int = Field(default=6, ge=3, le=24)

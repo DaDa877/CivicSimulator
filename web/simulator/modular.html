@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>防災積木模組工作台</title>
+  <style>
+    :root {
+      --bg: #f4f9f7;
+      --card: #ffffff;
+      --ink: #16333a;
+      --muted: #56727a;
+      --line: #d1e4df;
+      --accent: #0f7f72;
+      --accent2: #10a28b;
+      --chip: #e9f4f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1000px 480px at 0% 0%, #ecf6ff 0%, transparent 60%), linear-gradient(140deg, #f6fbf9, var(--bg));
+    }
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+    }
+    .panel {
+      border-radius: 14px;
+      border: 1px solid #fff;
+      background: var(--card);
+      box-shadow: 0 12px 26px #55706c22;
+    }
+    .title {
+      grid-column: 1 / -1;
+      padding: 16px;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .sub { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .left {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    label { font-size: 13px; font-weight: 700; }
+    input, select, textarea, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    button {
+      border: 0;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    button.secondary {
+      color: #20474f;
+      border: 1px solid #c5dcd6;
+      background: #edf7f4;
+    }
+    .section-title {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2a4f57;
+    }
+    .palette, .selected {
+      border: 1px dashed #c4dbd5;
+      border-radius: 10px;
+      background: #f8fcfb;
+      padding: 8px;
+      min-height: 76px;
+      display: grid;
+      gap: 8px;
+    }
+    .mod {
+      background: var(--chip);
+      border: 1px solid #c7dfd9;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      cursor: grab;
+      user-select: none;
+    }
+    .mod .name { font-weight: 800; }
+    .mod .desc { color: #46636a; font-size: 12px; margin-top: 2px; }
+    .drop-hint {
+      font-size: 12px;
+      color: #648289;
+      padding: 8px;
+      border-radius: 8px;
+      background: #f0f7f5;
+    }
+    .chiplist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #c4dcd6;
+      border-radius: 999px;
+      background: #eef8f5;
+      color: #1f5058;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip button {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: #1f5058;
+      border: 0;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .right { padding: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfffe;
+      padding: 10px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 14px; }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      color: #294c56;
+      font-family: Consolas, "IBM Plex Mono", monospace;
+      max-height: 320px;
+      overflow: auto;
+    }
+    .status {
+      border: 1px solid #d8e8ef;
+      border-radius: 10px;
+      background: #f2f8fc;
+      color: #244652;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      min-height: 80px;
+      font-family: Consolas, "IBM Plex Mono", monospace;
+    }
+    .links a {
+      color: #0d6788;
+      text-decoration: none;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+    .links a:hover { text-decoration: underline; }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .insight {
+      border: 1px solid #d0e4df;
+      border-radius: 10px;
+      background: #f5fbf9;
+      padding: 8px;
+    }
+    .insight .k {
+      font-size: 11px;
+      color: #55727a;
+    }
+    .insight .v {
+      margin-top: 3px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #174049;
+    }
+    .chart {
+      border: 1px solid #d7e8e4;
+      border-radius: 10px;
+      background: #fcfffe;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .chart h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #234952;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 88px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #365a62;
+    }
+    .bar {
+      height: 12px;
+      background: #e9f2ef;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #d6e5e1;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+    .bar.high > span { background: linear-gradient(90deg, #dc5d68, #c94b5a); }
+    .bar.medium > span { background: linear-gradient(90deg, #f0a73a, #e08c1e); }
+    .bar.low > span { background: linear-gradient(90deg, #90c66c, #6eaf4b); }
+    .axis-note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #637d84;
+    }
+    .empty {
+      color: #68848b;
+      font-size: 12px;
+      background: #f5fbf9;
+      border: 1px dashed #cde0db;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      .insight-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel title">
+      <h1>防災積木模組工作台</h1>
+      <div class="sub">拖拉不同資料積木，抓取即時資訊後直接觸發模擬。</div>
+    </section>
+
+    <section class="panel left">
+      <label>災害地址</label>
+      <input id="address" value="花蓮縣光復鄉馬太鞍溪下游" />
+
+      <div class="section-title">可拖拉模組</div>
+      <div id="palette" class="palette"></div>
+
+      <div class="section-title">已選模組（拖到這裡）</div>
+      <div id="selected" class="selected">
+        <div class="drop-hint">將模組拖拉到這裡，可重複排序。至少放 1 個模組。</div>
+      </div>
+      <div id="selectedChips" class="chiplist"></div>
+
+      <button id="fetchBtn" class="secondary" type="button">抓取即時資料</button>
+      <button id="runBtn" type="button">抓資料並啟動模擬</button>
+
+      <div id="status" class="status">尚未執行。</div>
+      <div id="links" class="links"></div>
+    </section>
+
+    <section class="panel right">
+      <div class="grid">
+        <div class="card">
+          <h3>模擬分析摘要</h3>
+          <pre id="analysisText">尚未執行模擬。</pre>
+        </div>
+        <div class="card">
+          <h3>結果可視化</h3>
+          <div id="analysisViz" class="empty">完成模擬後，這裡會顯示風險分布與時間趨勢圖。</div>
+        </div>
+      </div>
+      <div class="grid" id="moduleResults"></div>
+    </section>
+  </div>
+
+  <script>
+    const MODULE_CATALOG = [
+      {
+        id: "recent_rainfall",
+        name: "最近雨量",
+        description: "抓取目前降雨與雨量分級",
+      },
+      {
+        id: "weather_forecast",
+        name: "天氣預報",
+        description: "抓取近日溫度與降雨機率",
+      },
+      {
+        id: "typhoon_info",
+        name: "颱風資訊",
+        description: "抓取中央氣象署颱風警報資訊",
+      },
+      {
+        id: "rain_trend_6h",
+        name: "未來6小時雨勢",
+        description: "預估未來 6 小時降雨趨勢與強度",
+      },
+      {
+        id: "flood_risk_index",
+        name: "淹水風險指標",
+        description: "綜合即時雨量與預報生成淹水風險分數",
+      },
+      {
+        id: "landslide_risk_hint",
+        name: "土石流風險提示",
+        description: "以雨勢與風險分數推估土石流風險等級",
+      },
+      {
+        id: "temperature_risk",
+        name: "高溫風險",
+        description: "分析今日高低溫與熱傷害風險",
+      },
+      {
+        id: "weather_alert_brief",
+        name: "氣象警示摘要",
+        description: "整合颱風與降雨訊號產生重點提醒",
+      },
+    ];
+
+    const paletteEl = document.getElementById("palette");
+    const selectedEl = document.getElementById("selected");
+    const selectedChipsEl = document.getElementById("selectedChips");
+    const moduleResultsEl = document.getElementById("moduleResults");
+    const statusEl = document.getElementById("status");
+    const linksEl = document.getElementById("links");
+    const analysisTextEl = document.getElementById("analysisText");
+    const analysisVizEl = document.getElementById("analysisViz");
+
+    let selectedModules = ["recent_rainfall", "weather_forecast"];
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function createModuleNode(module) {
+      const div = document.createElement("div");
+      div.className = "mod";
+      div.draggable = true;
+      div.dataset.module = module.id;
+      div.innerHTML = `<div class="name">${module.name}</div><div class="desc">${module.description}</div>`;
+      div.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/module", module.id);
+      });
+      return div;
+    }
+
+    function renderPalette() {
+      paletteEl.innerHTML = "";
+      for (const module of MODULE_CATALOG) {
+        paletteEl.appendChild(createModuleNode(module));
+      }
+    }
+
+    function renderSelectedZone() {
+      selectedEl.innerHTML = "";
+      if (!selectedModules.length) {
+        const hint = document.createElement("div");
+        hint.className = "drop-hint";
+        hint.textContent = "尚未選擇模組，請把左側模組拖進來。";
+        selectedEl.appendChild(hint);
+      }
+
+      for (const id of selectedModules) {
+        const module = MODULE_CATALOG.find((m) => m.id === id);
+        if (!module) continue;
+        const node = createModuleNode(module);
+        node.addEventListener("dragover", (e) => e.preventDefault());
+        node.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const dragged = e.dataTransfer.getData("text/module");
+          reorderModule(dragged, id);
+        });
+        selectedEl.appendChild(node);
+      }
+
+      renderSelectedChips();
+    }
+
+    function renderSelectedChips() {
+      selectedChipsEl.innerHTML = "";
+      for (const id of selectedModules) {
+        const module = MODULE_CATALOG.find((m) => m.id === id);
+        if (!module) continue;
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${module.name}</span>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "✕";
+        btn.addEventListener("click", () => {
+          selectedModules = selectedModules.filter((x) => x !== id);
+          renderSelectedZone();
+        });
+        chip.appendChild(btn);
+        selectedChipsEl.appendChild(chip);
+      }
+    }
+
+    function reorderModule(draggedId, targetId) {
+      if (!draggedId || !targetId || draggedId === targetId) return;
+      if (!selectedModules.includes(draggedId)) {
+        selectedModules.push(draggedId);
+      }
+      const withoutDragged = selectedModules.filter((id) => id !== draggedId);
+      const idx = withoutDragged.indexOf(targetId);
+      if (idx < 0) {
+        selectedModules = [...withoutDragged, draggedId];
+      } else {
+        withoutDragged.splice(idx, 0, draggedId);
+        selectedModules = withoutDragged;
+      }
+      renderSelectedZone();
+    }
+
+    function enableDropZone() {
+      selectedEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+      });
+      selectedEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("text/module");
+        if (!id) return;
+        if (!selectedModules.includes(id)) {
+          selectedModules.push(id);
+          renderSelectedZone();
+        }
+      });
+    }
+
+    async function postJson(url, body) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} ${url}`);
+      }
+      return resp.json();
+    }
+
+    async function getJson(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} ${url}`);
+      }
+      return resp.json();
+    }
+
+    function renderModuleResults(records) {
+      moduleResultsEl.innerHTML = "";
+      for (const rec of records) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h3>${rec.name}</h3><pre>${JSON.stringify(rec.result, null, 2)}</pre>`;
+        moduleResultsEl.appendChild(card);
+      }
+    }
+
+    function toNumber(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function formatNumber(value, digits = 1) {
+      return toNumber(value, 0).toFixed(digits);
+    }
+
+    function haversineKm(a, b) {
+      const rad = (deg) => deg * Math.PI / 180;
+      const lat1 = rad(toNumber(a[1]));
+      const lon1 = rad(toNumber(a[0]));
+      const lat2 = rad(toNumber(b[1]));
+      const lon2 = rad(toNumber(b[0]));
+      const dLat = lat2 - lat1;
+      const dLon = lon2 - lon1;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      return 6371 * (2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
+    }
+
+    function lineDistanceKm(coords) {
+      if (!Array.isArray(coords) || coords.length < 2) return 0;
+      let total = 0;
+      for (let i = 1; i < coords.length; i += 1) {
+        total += haversineKm(coords[i - 1], coords[i]);
+      }
+      return total;
+    }
+
+    function buildSparklineSvg(points) {
+      if (!Array.isArray(points) || points.length === 0) {
+        return "<div class='empty'>沒有足夠的時間序列資料可視化。</div>";
+      }
+      const width = 640;
+      const height = 180;
+      const pad = 18;
+      const maxY = Math.max(1, ...points.map((p) => toNumber(p.value, 0)));
+      const xStep = points.length > 1 ? (width - pad * 2) / (points.length - 1) : 0;
+      const plot = points.map((p, idx) => {
+        const x = pad + idx * xStep;
+        const y = height - pad - (toNumber(p.value, 0) / maxY) * (height - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const area = [`${pad},${height - pad}`, ...plot, `${width - pad},${height - pad}`].join(" ");
+      return `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="180" role="img" aria-label="高風險格網趨勢">
+          <rect x="0" y="0" width="${width}" height="${height}" fill="#f8fcfb"></rect>
+          <polyline points="${plot.join(" ")}" fill="none" stroke="#1b8878" stroke-width="3" stroke-linecap="round"></polyline>
+          <polygon points="${area}" fill="#8ad8bf55"></polygon>
+          ${plot.map((pt) => {
+            const [x, y] = pt.split(",");
+            return `<circle cx="${x}" cy="${y}" r="3" fill="#116c61"></circle>`;
+          }).join("")}
+        </svg>
+      `;
+    }
+
+    function clearSimulationAnalysis(message = "尚未執行模擬。") {
+      analysisTextEl.textContent = message;
+      analysisVizEl.className = "empty";
+      analysisVizEl.textContent = "完成模擬後，這裡會顯示風險分布與時間趨勢圖。";
+    }
+
+    function analyzeSimulation(hazard, route, reportId, simId) {
+      const features = Array.isArray(hazard?.features) ? hazard.features : [];
+      const counts = { high: 0, medium: 0, low: 0 };
+      let maxRiskScore = 0;
+      let earliestHighEta = null;
+
+      for (const feature of features) {
+        const props = feature?.properties || {};
+        const riskLevel = String(props.risk_level || "low").toLowerCase();
+        if (riskLevel in counts) counts[riskLevel] += 1;
+        const riskScore = toNumber(props.risk_score, 0);
+        if (riskScore > maxRiskScore) maxRiskScore = riskScore;
+        if (riskLevel === "high") {
+          const eta = toNumber(props.eta_minutes, 0);
+          if (earliestHighEta === null || eta < earliestHighEta) earliestHighEta = eta;
+        }
+      }
+
+      const total = counts.high + counts.medium + counts.low;
+      const pct = (v) => (total > 0 ? (v * 100) / total : 0);
+
+      const etaByZone = Array.isArray(hazard?.meta?.eta_by_zone)
+        ? hazard.meta.eta_by_zone
+        : Array.isArray(hazard?.eta_by_zone)
+          ? hazard.eta_by_zone
+          : [];
+      const highTrend = etaByZone.map((item, idx) => ({
+        step: toNumber(item?.time_step, idx),
+        etaMinutes: toNumber(item?.eta_minutes, idx * 5),
+        value: toNumber(item?.high_risk_cells, 0),
+      }));
+
+      const primaryCoords = route?.primary_route?.geometry?.coordinates || [];
+      const primaryKm = lineDistanceKm(primaryCoords);
+      const altCount = Array.isArray(route?.alternate_routes) ? route.alternate_routes.length : 0;
+      const unsafeCount = Array.isArray(route?.unsafe_segments) ? route.unsafe_segments.length : 0;
+      const guidance = Array.isArray(route?.guidance) ? route.guidance : [];
+      const shelterName = route?.shelter_target?.properties?.name || "未提供";
+
+      const lines = [
+        `report_id: ${reportId}`,
+        `simulation_id: ${simId}`,
+        `風險格網總數: ${total}`,
+        `高/中/低風險: ${counts.high} / ${counts.medium} / ${counts.low}`,
+        `最高風險分數: ${formatNumber(maxRiskScore, 3)}`,
+        `首波高風險 ETA: ${earliestHighEta === null ? "未出現高風險格網" : `${earliestHighEta} 分鐘`}`,
+        `主要撤離路線長度: ${formatNumber(primaryKm, 2)} 公里`,
+        `替代路線數: ${altCount}，不安全路段數: ${unsafeCount}`,
+        `建議避難點: ${shelterName}`,
+      ];
+      if (guidance.length) {
+        lines.push("", "行動建議：");
+        for (const item of guidance.slice(0, 4)) {
+          lines.push(`- ${item}`);
+        }
+      }
+
+      return {
+        counts,
+        percentages: {
+          high: pct(counts.high),
+          medium: pct(counts.medium),
+          low: pct(counts.low),
+        },
+        maxRiskScore,
+        earliestHighEta,
+        primaryKm,
+        altCount,
+        unsafeCount,
+        highTrend,
+        summaryText: lines.join("\n"),
+      };
+    }
+
+    function renderSimulationAnalysis(analysis) {
+      analysisTextEl.textContent = analysis.summaryText;
+      analysisVizEl.className = "";
+
+      const sparkline = buildSparklineSvg(analysis.highTrend);
+      const barRow = (key, label) => {
+        const value = analysis.counts[key] || 0;
+        const p = Math.max(0, Math.min(100, analysis.percentages[key] || 0));
+        return `
+          <div class="bar-row">
+            <div>${label}</div>
+            <div class="bar ${key}"><span style="width:${p.toFixed(1)}%"></span></div>
+            <div>${value} (${p.toFixed(1)}%)</div>
+          </div>
+        `;
+      };
+
+      analysisVizEl.innerHTML = `
+        <div class="insight-grid">
+          <div class="insight"><div class="k">最高風險分數</div><div class="v">${formatNumber(analysis.maxRiskScore, 3)}</div></div>
+          <div class="insight"><div class="k">首波高風險 ETA</div><div class="v">${analysis.earliestHighEta === null ? "未出現" : `${analysis.earliestHighEta}分`}</div></div>
+          <div class="insight"><div class="k">主要路線長度</div><div class="v">${formatNumber(analysis.primaryKm, 2)} km</div></div>
+          <div class="insight"><div class="k">替代/不安全路段</div><div class="v">${analysis.altCount} / ${analysis.unsafeCount}</div></div>
+        </div>
+        <div class="chart">
+          <h4>風險級別分布</h4>
+          ${barRow("high", "高風險")}
+          ${barRow("medium", "中風險")}
+          ${barRow("low", "低風險")}
+        </div>
+        <div class="chart">
+          <h4>高風險格網隨時間變化（每步約 5 分鐘）</h4>
+          ${sparkline}
+          <div class="axis-note">X 軸：模擬時間步；Y 軸：高風險格網數量</div>
+        </div>
+      `;
+    }
+
+    async function fetchModulesOnly() {
+      if (!selectedModules.length) {
+        setStatus("請至少拖入一個模組。");
+        return;
+      }
+
+      const address = document.getElementById("address").value.trim();
+      if (!address) {
+        setStatus("請先輸入地址。");
+        return;
+      }
+
+      setStatus("正在 geocode 地址...");
+      const report = await postJson("/v1/reports", {
+        reporter_channel_id: "modular-ui",
+        address_text: address,
+        incident_type: "landslide",
+        note: "modular fetch only",
+      });
+
+      const lat = report.normalized.lat;
+      const lng = report.normalized.lng;
+      const moduleQuery = encodeURIComponent(selectedModules.join(","));
+      setStatus("抓取即時模組資料中...");
+      const moduleData = await getJson(`/v1/realtime/modules?modules=${moduleQuery}&lat=${lat}&lng=${lng}`);
+      renderModuleResults(moduleData.modules || []);
+      setStatus(`完成資料抓取\nreport_id=${report.report_id}\nlat=${lat}, lng=${lng}`);
+      linksEl.innerHTML = "";
+      clearSimulationAnalysis("目前僅完成資料抓取，尚未啟動模擬。");
+    }
+
+    async function runModularSimulation() {
+      if (!selectedModules.length) {
+        setStatus("請至少拖入一個模組。\n");
+        return;
+      }
+
+      setStatus("執行中：抓資料 + 啟動模擬...");
+      linksEl.innerHTML = "";
+
+      const payload = {
+        address_text: document.getElementById("address").value.trim(),
+        modules: selectedModules,
+        event_phase: "warning",
+        note: "modular realtime run",
+      };
+
+      const run = await postJson("/v1/simulator/modular-run", payload);
+      renderModuleResults(run.modules || []);
+
+      const simId = run.simulation.simulation_id;
+      let finalStatus = run.simulation.status;
+      for (let i = 0; i < 40; i += 1) {
+        const s = await getJson(`/v1/simulations/${simId}`);
+        finalStatus = s.status;
+        if (finalStatus === "done" || finalStatus === "failed") {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
+
+      setStatus(
+        `模擬完成\nreport_id=${run.report.report_id}\nsimulation_id=${simId}\nstatus=${finalStatus}`
+      );
+
+      if (finalStatus === "done") {
+        const hazardResp = await getJson(`/v1/simulations/${simId}/hazard`);
+        const routeResp = await getJson(`/v1/simulations/${simId}/evacuation-route`);
+        const hazard = hazardResp?.feature_collection || {};
+        const route = routeResp?.route || {};
+        const analysis = analyzeSimulation(hazard, route, run.report.report_id, simId);
+        renderSimulationAnalysis(analysis);
+      } else {
+        clearSimulationAnalysis(`模擬未完成（status=${finalStatus}），暫無法分析。`);
+      }
+
+      linksEl.innerHTML = `
+        <a target="_blank" href="${run.result_page_url}">結果頁</a>
+        <a target="_blank" href="/v1/simulations/${simId}">狀態 JSON</a>
+        <a target="_blank" href="/v1/simulations/${simId}/hazard">風險圖層</a>
+        <a target="_blank" href="/v1/simulations/${simId}/evacuation-route">撤離路線</a>
+      `;
+    }
+
+    document.getElementById("fetchBtn").addEventListener("click", () => {
+      fetchModulesOnly().catch((err) => setStatus(`抓取失敗：${err.message}`));
+    });
+
+    document.getElementById("runBtn").addEventListener("click", () => {
+      runModularSimulation().catch((err) => setStatus(`執行失敗：${err.message}`));
+    });
+
+    renderPalette();
+    renderSelectedZone();
+    enableDropZone();
+    clearSimulationAnalysis();
+  </script>
+</body>
+</html>

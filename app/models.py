@@ -315,3 +315,52 @@ class RealtimeRainfallResponse(BaseModel):
     rainfall_mm_per_hour: float | None = None
     rainfall_level: str | None = None
     note: str = ""
+
+
+class WeatherForecastResponse(BaseModel):
+    lat: float
+    lng: float
+    provider: str
+    status: str
+    timezone: str = ""
+    daily: list[dict[str, Any]] = Field(default_factory=list)
+    hourly_preview: list[dict[str, Any]] = Field(default_factory=list)
+    note: str = ""
+
+
+class TyphoonInfoResponse(BaseModel):
+    provider: str
+    status: str
+    as_of: str | None = None
+    active_count: int = 0
+    items: list[dict[str, Any]] = Field(default_factory=list)
+    note: str = ""
+
+
+class ModularModulePayload(BaseModel):
+    name: str
+    result: dict[str, Any]
+
+
+class ModularRealtimeResponse(BaseModel):
+    lat: float
+    lng: float
+    selected_modules: list[str]
+    modules: list[ModularModulePayload]
+
+
+class ModularRunRequest(BaseModel):
+    address_text: str = Field(..., min_length=2, max_length=255)
+    modules: list[str] = Field(default_factory=lambda: ["recent_rainfall", "weather_forecast"])
+    event_phase: str = Field(default="warning", pattern="^(watch|warning|evacuation)$")
+    reporter_channel_id: str = Field(default="modular-ui", min_length=1, max_length=128)
+    scenario_id: str = "mataian_202509"
+    note: str = Field(default="", max_length=500)
+
+
+class ModularRunResponse(BaseModel):
+    report: ReportRecord
+    selected_modules: list[str]
+    modules: list[ModularModulePayload]
+    simulation: SimulationSummary
+    result_page_url: str

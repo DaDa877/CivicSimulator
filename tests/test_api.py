@@ -1,8 +1,12 @@
-﻿import time
+﻿import base64
+import hashlib
+import hmac
+import json
+import time
 
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, line_service
 
 
 client = TestClient(app)
@@ -39,11 +43,47 @@ def test_realtime_rainfall_endpoint_disabled_by_default():
     assert payload["status"] == "disabled"
 
 
+def test_realtime_weather_typhoon_and_modules_endpoints():
+    weather = client.get("/v1/realtime/weather?lat=23.6692&lng=121.4235&days=2")
+    assert weather.status_code == 200
+    weather_payload = weather.json()
+    assert weather_payload["provider"] == "open_meteo_forecast"
+    assert "daily" in weather_payload
+
+    typhoon = client.get("/v1/realtime/typhoon")
+    assert typhoon.status_code == 200
+    typhoon_payload = typhoon.json()
+    assert typhoon_payload["provider"] == "cwa_w_c0034_005"
+    assert "items" in typhoon_payload
+
+    modules = client.get(
+        "/v1/realtime/modules?modules=recent_rainfall,weather_forecast,typhoon_info&lat=23.6692&lng=121.4235"
+    )
+    assert modules.status_code == 200
+    module_payload = modules.json()
+    assert len(module_payload["modules"]) == 3
+
+    extended = client.get(
+        "/v1/realtime/modules?modules=rain_trend_6h,flood_risk_index,landslide_risk_hint,temperature_risk,weather_alert_brief&lat=23.6692&lng=121.4235"
+    )
+    assert extended.status_code == 200
+    ext_payload = extended.json()
+    assert len(ext_payload["modules"]) == 5
+    assert all(item["result"].get("status") != "unsupported" for item in ext_payload["modules"])
+
+
 def test_results_page_served():
     resp = client.get("/simulator/results.html?simulation_id=sim_demo")
     assert resp.status_code == 200
     assert "text/html" in resp.headers["content-type"]
     assert "馬太鞍溪土石流模擬結果" in resp.text
+
+
+def test_modular_page_served():
+    resp = client.get("/simulator/modular.html")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "防災積木模組工作台" in resp.text
 
 
 def test_end_to_end_simulation_flow_and_exports():
@@ -100,6 +140,24 @@ def test_end_to_end_simulation_flow_and_exports():
     route_resp = client.get(f"/v1/simulations/{sim_id}/evacuation-route")
     assert route_resp.status_code == 200
     assert route_resp.json()["route"]["primary_route"]["geometry"]["type"] == "LineString"
+
+
+def test_modular_run_endpoint():
+    run_resp = client.post(
+        "/v1/simulator/modular-run",
+        json={
+            "address_text": "花蓮縣光復鄉馬太鞍溪下游",
+            "modules": ["recent_rainfall", "weather_forecast", "typhoon_info"],
+            "event_phase": "warning",
+            "note": "unit modular run",
+        },
+    )
+    assert run_resp.status_code == 200
+    payload = run_resp.json()
+    assert payload["report"]["report_id"].startswith("rpt_")
+    assert payload["simulation"]["simulation_id"].startswith("sim_")
+    assert payload["result_page_url"].startswith("http")
+    assert len(payload["modules"]) >= 2
 
 
 def test_simulator_run_endpoint():
@@ -169,33 +227,45 @@ def test_incident_resource_and_csv():
 
 
 def test_line_webhook_flow():
+    def _signed_body(payload: dict) -> tuple[str, dict[str, str]]:
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        headers = {"Content-Type": "application/json"}
+        secret = line_service.channel_secret
+        if secret:
+            digest = hmac.new(secret.encode("utf-8"), body.encode("utf-8"), hashlib.sha256).digest()
+            headers["X-Line-Signature"] = base64.b64encode(digest).decode("utf-8")
+        return body, headers
+
+    start_payload = {
+        "events": [{"type": "message", "source": {"userId": "U-123"}, "message": {"type": "text", "text": "通報"}}]
+    }
+    start_body, start_headers = _signed_body(start_payload)
     start_resp = client.post(
         "/v1/line/webhook",
-        json={
-            "events": [
-                {"type": "message", "source": {"userId": "U-123"}, "message": {"type": "text", "text": "通報"}}
-            ]
-        },
+        data=start_body,
+        headers=start_headers,
     )
     assert start_resp.status_code == 200
     joined = "".join(start_resp.json()["replies"][0]["messages"])
     assert "請輸入災害發生地址" in joined
 
+    address_payload = {
+        "events": [
+            {
+                "type": "message",
+                "source": {"userId": "U-123"},
+                "message": {"type": "text", "text": "花蓮縣光復鄉馬太鞍溪下游"},
+            }
+        ]
+    }
+    address_body, address_headers = _signed_body(address_payload)
     address_resp = client.post(
         "/v1/line/webhook",
-        json={
-            "events": [
-                {
-                    "type": "message",
-                    "source": {"userId": "U-123"},
-                    "message": {"type": "text", "text": "花蓮縣光復鄉馬太鞍溪下游"},
-                }
-            ]
-        },
+        data=address_body,
+        headers=address_headers,
     )
     assert address_resp.status_code == 200
     reply = address_resp.json()["replies"][0]
     assert reply["report_id"].startswith("rpt_")
     assert reply["simulation_id"].startswith("sim_")
     assert any("/simulator/results.html?simulation_id=" in msg for msg in reply["messages"])
-

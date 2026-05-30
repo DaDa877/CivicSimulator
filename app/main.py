@@ -23,8 +23,14 @@ from app.models import (
     LineWebhookResult,
     ListIncidentsResponse,
     ListResourceMatchesResponse,
+    ModularRealtimeResponse,
+    ModularRunRequest,
+    ModularRunResponse,
+    ModularModulePayload,
     ReportInput,
     ReportRecord,
+    TyphoonInfoResponse,
+    WeatherForecastResponse,
     ResourceMatchResponse,
     ScenarioDetailResponse,
     ScenarioOverview,
@@ -43,6 +49,7 @@ from app.services.incident import IncidentService
 from app.services.line_bot import LineBotService
 from app.services.line_messaging import LineMessagingService
 from app.services.orchestrator import SimulatorOrchestrator
+from app.services.realtime_module import RealtimeModuleService
 from app.services.resource_match import ResourceMatchService
 from app.services.realtime_rainfall import RealtimeRainfallService
 from app.services.route import RouteService
@@ -62,6 +69,7 @@ app.mount("/simulator", StaticFiles(directory=settings.simulator_ui_dir, html=Tr
 scenario_service = ScenarioService(settings)
 geo_service = GeocodeService(settings)
 rainfall_service = RealtimeRainfallService(settings)
+realtime_module_service = RealtimeModuleService(settings, rainfall_service)
 sim_service = SimulationService(settings, store, scenario_service, rainfall_service)
 route_service = RouteService()
 visual_service = VisualizationService(settings.assets_dir)
@@ -227,6 +235,26 @@ def get_realtime_rainfall(lat: float, lng: float) -> RealtimeRainfallResponse:
     return RealtimeRainfallResponse(**snapshot)
 
 
+@app.get("/v1/realtime/weather", response_model=WeatherForecastResponse)
+def get_realtime_weather(lat: float, lng: float, days: int = 3) -> WeatherForecastResponse:
+    forecast = realtime_module_service.get_weather_forecast(lat, lng, days=days)
+    return WeatherForecastResponse(**forecast)
+
+
+@app.get("/v1/realtime/typhoon", response_model=TyphoonInfoResponse)
+def get_realtime_typhoon() -> TyphoonInfoResponse:
+    payload = realtime_module_service.get_typhoon_info()
+    return TyphoonInfoResponse(**payload)
+
+
+@app.get("/v1/realtime/modules", response_model=ModularRealtimeResponse)
+def get_realtime_modules(modules: str, lat: float, lng: float) -> ModularRealtimeResponse:
+    selected = [x.strip() for x in modules.split(",") if x.strip()]
+    records = realtime_module_service.get_modules(selected, lat, lng)
+    payload = [ModularModulePayload(**item) for item in records]
+    return ModularRealtimeResponse(lat=lat, lng=lng, selected_modules=selected, modules=payload)
+
+
 @app.get("/v1/simulations/{simulation_id}", response_model=SimulationSummary)
 def get_simulation_summary(simulation_id: str) -> SimulationSummary:
     return simulation_to_summary(simulation_id)
@@ -310,6 +338,37 @@ def get_simulation_route(simulation_id: str) -> EvacuationRouteResponse:
 @app.post("/v1/simulator/run", response_model=SimulatorRunResponse)
 def run_simulator(payload: SimulatorRunRequest) -> SimulatorRunResponse:
     return orchestrator.run(payload)
+
+
+@app.post("/v1/simulator/modular-run", response_model=ModularRunResponse)
+def run_modular_simulator(payload: ModularRunRequest) -> ModularRunResponse:
+    report_payload = ReportInput(
+        reporter_channel_id=payload.reporter_channel_id,
+        address_text=payload.address_text,
+        incident_type=IncidentType.landslide,
+        note=payload.note or "modular simulator run",
+    )
+    report = create_report(report_payload)
+    module_records = realtime_module_service.get_modules(payload.modules, report.normalized.lat, report.normalized.lng)
+    inferred_rainfall = realtime_module_service.infer_rainfall_level(module_records, fallback="moderate")
+
+    sim = start_simulation(
+        CreateSimulationRequest(
+            report_id=report.report_id,
+            rainfall_level=inferred_rainfall,
+            scenario_id=payload.scenario_id,
+            event_phase=payload.event_phase,
+        )
+    )
+    module_payload = [ModularModulePayload(**item) for item in module_records]
+    result_page_url = f"{settings.base_url.rstrip('/')}/simulator/results.html?simulation_id={sim.simulation_id}"
+    return ModularRunResponse(
+        report=report,
+        selected_modules=payload.modules,
+        modules=module_payload,
+        simulation=sim,
+        result_page_url=result_page_url,
+    )
 
 
 @app.post("/v1/incidents", response_model=IncidentRecord, status_code=status.HTTP_201_CREATED)
