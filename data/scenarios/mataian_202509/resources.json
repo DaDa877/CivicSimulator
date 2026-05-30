@@ -1,0 +1,62 @@
+{
+  "scenario_id": "mataian_202509",
+  "resource_inventory": [
+    {
+      "resource_id": "RESCUE-001",
+      "resource_type": "rescue_team",
+      "name": "花蓮搜救A隊",
+      "owner": "地方消防",
+      "capacity": 20,
+      "status": "available",
+      "lat": 23.6505,
+      "lng": 121.4261
+    },
+    {
+      "resource_id": "MED-001",
+      "resource_type": "medical_kit",
+      "name": "緊急醫療箱批次1",
+      "owner": "衛生單位",
+      "capacity": 100,
+      "status": "available",
+      "lat": 23.6628,
+      "lng": 121.4188
+    },
+    {
+      "resource_id": "EXC-001",
+      "resource_type": "excavator",
+      "name": "河道清疏怪手1號",
+      "owner": "工程單位",
+      "capacity": 1,
+      "status": "busy",
+      "lat": 23.6712,
+      "lng": 121.4292
+    },
+    {
+      "resource_id": "BUS-001",
+      "resource_type": "evac_bus",
+      "name": "撤離巴士A",
+      "owner": "交通單位",
+      "capacity": 35,
+      "status": "available",
+      "lat": 23.6463,
+      "lng": 121.4301
+    }
+  ],
+  "shelters": [
+    {
+      "shelter_id": "SH-001",
+      "name": "光復鄉避難收容中心",
+      "lat": 23.6611,
+      "lng": 121.4215,
+      "capacity": 300
+    },
+    {
+      "shelter_id": "SH-002",
+      "name": "大富國小臨時避難點",
+      "lat": 23.6774,
+      "lng": 121.4369,
+      "capacity": 150
+    }
+  ]
+}
+

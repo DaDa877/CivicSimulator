@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "google_maps_enabled": {
+      "title": "Google Maps Enabled",
+      "type": "boolean"
+    },
+    "google_maps_api_key": {
+      "default": "",
+      "title": "Google Maps Api Key",
+      "type": "string"
+    },
+    "google_maps_map_id": {
+      "default": "",
+      "title": "Google Maps Map Id",
+      "type": "string"
+    },
+    "default_center": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Default Center",
+      "type": "object"
+    },
+    "default_zoom": {
+      "default": 13,
+      "title": "Default Zoom",
+      "type": "integer"
+    },
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "google_maps_enabled",
+    "default_center",
+    "scenario_id"
+  ],
+  "title": "SimulatorPublicConfigResponse",
+  "type": "object"
+}

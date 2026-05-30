@@ -1,0 +1,1327 @@
+openapi: 3.1.0
+info:
+  title: Landslide Response MVP
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      summary: Healthz
+      operationId: healthz_healthz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+  /v1/scenarios:
+    get:
+      summary: List Scenarios
+      operationId: list_scenarios_v1_scenarios_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ScenarioOverview'
+                type: array
+                title: Response List Scenarios V1 Scenarios Get
+  /v1/scenarios/current:
+    get:
+      summary: Get Current Scenario
+      operationId: get_current_scenario_v1_scenarios_current_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioDetailResponse'
+  /v1/simulator/config:
+    get:
+      summary: Get Simulator Public Config
+      operationId: get_simulator_public_config_v1_simulator_config_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulatorPublicConfigResponse'
+  /v1/scenarios/{scenario_id}:
+    get:
+      summary: Get Scenario Detail
+      operationId: get_scenario_detail_v1_scenarios__scenario_id__get
+      parameters:
+      - name: scenario_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Scenario Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioDetailResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/reports:
+    post:
+      summary: Create Report
+      operationId: create_report_v1_reports_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportRecord'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations:
+    post:
+      summary: Start Simulation
+      operationId: start_simulation_v1_simulations_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSimulationRequest'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationSummary'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}:
+    get:
+      summary: Get Simulation Summary
+      operationId: get_simulation_summary_v1_simulations__simulation_id__get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationSummary'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}/hazard:
+    get:
+      summary: Get Simulation Hazard
+      operationId: get_simulation_hazard_v1_simulations__simulation_id__hazard_get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HazardResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}/hazard.csv:
+    get:
+      summary: Get Simulation Hazard Csv
+      operationId: get_simulation_hazard_csv_v1_simulations__simulation_id__hazard_csv_get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}/replay:
+    get:
+      summary: Get Simulation Replay
+      operationId: get_simulation_replay_v1_simulations__simulation_id__replay_get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationReplayResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}/animation:
+    get:
+      summary: Get Simulation Animation
+      operationId: get_simulation_animation_v1_simulations__simulation_id__animation_get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnimationResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulations/{simulation_id}/evacuation-route:
+    get:
+      summary: Get Simulation Route
+      operationId: get_simulation_route_v1_simulations__simulation_id__evacuation_route_get
+      parameters:
+      - name: simulation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Simulation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvacuationRouteResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/simulator/run:
+    post:
+      summary: Run Simulator
+      operationId: run_simulator_v1_simulator_run_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulatorRunRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulatorRunResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/incidents:
+    post:
+      summary: Create Incident
+      operationId: create_incident_v1_incidents_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentRecord'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      summary: List Incidents
+      operationId: list_incidents_v1_incidents_get
+      parameters:
+      - name: scenario_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListIncidentsResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/incidents.csv:
+    get:
+      summary: Export Incidents Csv
+      operationId: export_incidents_csv_v1_incidents_csv_get
+      parameters:
+      - name: scenario_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/incidents/{incident_id}:
+    get:
+      summary: Get Incident
+      operationId: get_incident_v1_incidents__incident_id__get
+      parameters:
+      - name: incident_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Incident Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentRecord'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/incidents/{incident_id}/status:
+    patch:
+      summary: Update Incident Status
+      operationId: update_incident_status_v1_incidents__incident_id__status_patch
+      parameters:
+      - name: incident_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Incident Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentStatusRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentRecord'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/resource-requests:
+    post:
+      summary: Create Resource Request
+      operationId: create_resource_request_v1_resource_requests_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateResourceRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceMatchResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/incidents/{incident_id}/resource-matches:
+    get:
+      summary: List Resource Matches
+      operationId: list_resource_matches_v1_incidents__incident_id__resource_matches_get
+      parameters:
+      - name: incident_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Incident Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResourceMatchesResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/line/webhook:
+    post:
+      summary: Line Webhook
+      operationId: line_webhook_v1_line_webhook_post
+      parameters:
+      - name: X-Line-Signature
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Line-Signature
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LineWebhookResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AnimationResponse:
+      properties:
+        simulation_id:
+          type: string
+          title: Simulation Id
+        animation_url:
+          type: string
+          title: Animation Url
+        format:
+          type: string
+          title: Format
+          default: gif
+      type: object
+      required:
+      - simulation_id
+      - animation_url
+      title: AnimationResponse
+    CreateIncidentRequest:
+      properties:
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: mataian_202509
+        report_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Report Id
+        incident_type:
+          $ref: '#/components/schemas/IncidentType'
+          default: landslide
+        severity:
+          $ref: '#/components/schemas/IncidentSeverity'
+          default: medium
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lng:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lng
+        address_text:
+          type: string
+          maxLength: 255
+          title: Address Text
+          default: ''
+        description:
+          type: string
+          maxLength: 1000
+          title: Description
+          default: ''
+        tags:
+          items:
+            type: string
+          type: array
+          title: Tags
+      type: object
+      required:
+      - lat
+      - lng
+      title: CreateIncidentRequest
+    CreateResourceRequest:
+      properties:
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: mataian_202509
+        incident_id:
+          type: string
+          title: Incident Id
+        resource_type:
+          $ref: '#/components/schemas/ResourceType'
+        quantity:
+          type: integer
+          maximum: 1000.0
+          minimum: 1.0
+          title: Quantity
+          default: 1
+        urgency:
+          type: string
+          pattern: ^(low|medium|high|critical)$
+          title: Urgency
+          default: high
+        note:
+          type: string
+          maxLength: 300
+          title: Note
+          default: ''
+      type: object
+      required:
+      - incident_id
+      - resource_type
+      title: CreateResourceRequest
+    CreateSimulationRequest:
+      properties:
+        report_id:
+          type: string
+          minLength: 4
+          title: Report Id
+        rainfall_level:
+          type: string
+          pattern: ^(light|moderate|heavy)$
+          title: Rainfall Level
+          default: moderate
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: mataian_202509
+        event_phase:
+          type: string
+          pattern: ^(watch|warning|evacuation)$
+          title: Event Phase
+          default: warning
+      type: object
+      required:
+      - report_id
+      title: CreateSimulationRequest
+    EvacuationRouteResponse:
+      properties:
+        simulation_id:
+          type: string
+          title: Simulation Id
+        route:
+          $ref: '#/components/schemas/RouteOutput'
+      type: object
+      required:
+      - simulation_id
+      - route
+      title: EvacuationRouteResponse
+    GeocodeConfidence:
+      type: string
+      enum:
+      - high
+      - medium
+      - low
+      - unknown
+      title: GeocodeConfidence
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HazardResponse:
+      properties:
+        simulation_id:
+          type: string
+          title: Simulation Id
+        feature_collection:
+          additionalProperties: true
+          type: object
+          title: Feature Collection
+      type: object
+      required:
+      - simulation_id
+      - feature_collection
+      title: HazardResponse
+    IncidentRecord:
+      properties:
+        incident_id:
+          type: string
+          title: Incident Id
+        scenario_id:
+          type: string
+          title: Scenario Id
+        report_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Report Id
+        incident_type:
+          $ref: '#/components/schemas/IncidentType'
+        severity:
+          $ref: '#/components/schemas/IncidentSeverity'
+        status:
+          $ref: '#/components/schemas/IncidentStatus'
+          default: open
+        lat:
+          type: number
+          title: Lat
+        lng:
+          type: number
+          title: Lng
+        address_text:
+          type: string
+          title: Address Text
+          default: ''
+        description:
+          type: string
+          title: Description
+          default: ''
+        tags:
+          items:
+            type: string
+          type: array
+          title: Tags
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - incident_id
+      - scenario_id
+      - incident_type
+      - severity
+      - lat
+      - lng
+      title: IncidentRecord
+    IncidentSeverity:
+      type: string
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      title: IncidentSeverity
+    IncidentStatus:
+      type: string
+      enum:
+      - open
+      - triage
+      - in_progress
+      - resolved
+      - closed
+      title: IncidentStatus
+    IncidentType:
+      type: string
+      enum:
+      - landslide
+      - flood
+      - road_block
+      - barrier_lake
+      - other
+      title: IncidentType
+    LineReply:
+      properties:
+        user_id:
+          type: string
+          title: User Id
+        messages:
+          items:
+            type: string
+          type: array
+          title: Messages
+        report_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Report Id
+        simulation_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Simulation Id
+      type: object
+      required:
+      - user_id
+      - messages
+      title: LineReply
+    LineWebhookResult:
+      properties:
+        handled_events:
+          type: integer
+          title: Handled Events
+        replies:
+          items:
+            $ref: '#/components/schemas/LineReply'
+          type: array
+          title: Replies
+      type: object
+      required:
+      - handled_events
+      - replies
+      title: LineWebhookResult
+    ListIncidentsResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/IncidentRecord'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+      type: object
+      required:
+      - items
+      - total
+      title: ListIncidentsResponse
+    ListResourceMatchesResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ResourceMatchRecord'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+      type: object
+      required:
+      - items
+      - total
+      title: ListResourceMatchesResponse
+    ReportInput:
+      properties:
+        reporter_channel_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Reporter Channel Id
+        address_text:
+          type: string
+          maxLength: 255
+          minLength: 2
+          title: Address Text
+        incident_type:
+          $ref: '#/components/schemas/IncidentType'
+          default: landslide
+        event_time:
+          type: string
+          format: date-time
+          title: Event Time
+        note:
+          type: string
+          maxLength: 500
+          title: Note
+          default: ''
+      type: object
+      required:
+      - reporter_channel_id
+      - address_text
+      title: ReportInput
+    ReportNormalized:
+      properties:
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lng:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lng
+        geocode_confidence:
+          $ref: '#/components/schemas/GeocodeConfidence'
+          default: unknown
+        admin_area:
+          type: string
+          title: Admin Area
+          default: ''
+        source:
+          type: string
+          title: Source
+          default: mock
+      type: object
+      required:
+      - lat
+      - lng
+      title: ReportNormalized
+    ReportRecord:
+      properties:
+        report_id:
+          type: string
+          title: Report Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        input:
+          $ref: '#/components/schemas/ReportInput'
+        normalized:
+          $ref: '#/components/schemas/ReportNormalized'
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: mataian_202509
+      type: object
+      required:
+      - report_id
+      - input
+      - normalized
+      title: ReportRecord
+    ResourceMatchRecord:
+      properties:
+        match_id:
+          type: string
+          title: Match Id
+        scenario_id:
+          type: string
+          title: Scenario Id
+        incident_id:
+          type: string
+          title: Incident Id
+        request_id:
+          type: string
+          title: Request Id
+        matched_resources:
+          items:
+            $ref: '#/components/schemas/ResourceUnit'
+          type: array
+          title: Matched Resources
+        rationale:
+          type: string
+          title: Rationale
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - match_id
+      - scenario_id
+      - incident_id
+      - request_id
+      - matched_resources
+      - rationale
+      title: ResourceMatchRecord
+    ResourceMatchResponse:
+      properties:
+        request:
+          $ref: '#/components/schemas/ResourceRequestRecord'
+        match:
+          $ref: '#/components/schemas/ResourceMatchRecord'
+      type: object
+      required:
+      - request
+      - match
+      title: ResourceMatchResponse
+    ResourceRequestRecord:
+      properties:
+        request_id:
+          type: string
+          title: Request Id
+        scenario_id:
+          type: string
+          title: Scenario Id
+        incident_id:
+          type: string
+          title: Incident Id
+        resource_type:
+          $ref: '#/components/schemas/ResourceType'
+        quantity:
+          type: integer
+          title: Quantity
+        urgency:
+          type: string
+          title: Urgency
+        note:
+          type: string
+          title: Note
+          default: ''
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - request_id
+      - scenario_id
+      - incident_id
+      - resource_type
+      - quantity
+      - urgency
+      title: ResourceRequestRecord
+    ResourceType:
+      type: string
+      enum:
+      - rescue_team
+      - medical_kit
+      - excavator
+      - evac_bus
+      - drone
+      - food_supply
+      title: ResourceType
+    ResourceUnit:
+      properties:
+        resource_id:
+          type: string
+          title: Resource Id
+        resource_type:
+          $ref: '#/components/schemas/ResourceType'
+        name:
+          type: string
+          title: Name
+        owner:
+          type: string
+          title: Owner
+          default: ''
+        capacity:
+          type: integer
+          title: Capacity
+          default: 0
+        status:
+          type: string
+          title: Status
+          default: available
+        lat:
+          type: number
+          title: Lat
+        lng:
+          type: number
+          title: Lng
+      type: object
+      required:
+      - resource_id
+      - resource_type
+      - name
+      - lat
+      - lng
+      title: ResourceUnit
+    RouteOutput:
+      properties:
+        primary_route:
+          additionalProperties: true
+          type: object
+          title: Primary Route
+        alternate_routes:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Alternate Routes
+        unsafe_segments:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Unsafe Segments
+        shelter_target:
+          additionalProperties: true
+          type: object
+          title: Shelter Target
+        guidance:
+          items:
+            type: string
+          type: array
+          title: Guidance
+      type: object
+      required:
+      - primary_route
+      - alternate_routes
+      - unsafe_segments
+      - shelter_target
+      - guidance
+      title: RouteOutput
+    ScenarioDetailResponse:
+      properties:
+        scenario:
+          additionalProperties: true
+          type: object
+          title: Scenario
+        datasets:
+          additionalProperties: true
+          type: object
+          title: Datasets
+      type: object
+      required:
+      - scenario
+      - datasets
+      title: ScenarioDetailResponse
+    ScenarioOverview:
+      properties:
+        scenario_id:
+          type: string
+          title: Scenario Id
+        name:
+          type: string
+          title: Name
+        event_date:
+          type: string
+          title: Event Date
+        location:
+          additionalProperties: true
+          type: object
+          title: Location
+        focus_functions:
+          items:
+            type: string
+          type: array
+          title: Focus Functions
+      type: object
+      required:
+      - scenario_id
+      - name
+      - event_date
+      - location
+      - focus_functions
+      title: ScenarioOverview
+    SimulationReplayResponse:
+      properties:
+        simulation_id:
+          type: string
+          title: Simulation Id
+        replay:
+          additionalProperties: true
+          type: object
+          title: Replay
+      type: object
+      required:
+      - simulation_id
+      - replay
+      title: SimulationReplayResponse
+    SimulationStatus:
+      type: string
+      enum:
+      - pending
+      - running
+      - done
+      - failed
+      title: SimulationStatus
+    SimulationSummary:
+      properties:
+        simulation_id:
+          type: string
+          title: Simulation Id
+        report_id:
+          type: string
+          title: Report Id
+        status:
+          $ref: '#/components/schemas/SimulationStatus'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        message:
+          type: string
+          title: Message
+          default: ''
+      type: object
+      required:
+      - simulation_id
+      - report_id
+      - status
+      - created_at
+      - updated_at
+      title: SimulationSummary
+    SimulatorPublicConfigResponse:
+      properties:
+        google_maps_enabled:
+          type: boolean
+          title: Google Maps Enabled
+        google_maps_api_key:
+          type: string
+          title: Google Maps Api Key
+          default: ''
+        google_maps_map_id:
+          type: string
+          title: Google Maps Map Id
+          default: ''
+        default_center:
+          additionalProperties:
+            type: number
+          type: object
+          title: Default Center
+        default_zoom:
+          type: integer
+          title: Default Zoom
+          default: 13
+        scenario_id:
+          type: string
+          title: Scenario Id
+      type: object
+      required:
+      - google_maps_enabled
+      - default_center
+      - scenario_id
+      title: SimulatorPublicConfigResponse
+    SimulatorRunRequest:
+      properties:
+        reporter_channel_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Reporter Channel Id
+          default: simulator-ui
+        address_text:
+          type: string
+          maxLength: 255
+          minLength: 2
+          title: Address Text
+        incident_type:
+          $ref: '#/components/schemas/IncidentType'
+          default: barrier_lake
+        note:
+          type: string
+          maxLength: 500
+          title: Note
+          default: ''
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: mataian_202509
+        rainfall_level:
+          type: string
+          pattern: ^(light|moderate|heavy)$
+          title: Rainfall Level
+          default: moderate
+        event_phase:
+          type: string
+          pattern: ^(watch|warning|evacuation)$
+          title: Event Phase
+          default: warning
+        auto_create_incident:
+          type: boolean
+          title: Auto Create Incident
+          default: true
+        auto_match_resource_types:
+          items:
+            $ref: '#/components/schemas/ResourceType'
+          type: array
+          title: Auto Match Resource Types
+        wait_timeout_seconds:
+          type: integer
+          maximum: 120.0
+          minimum: 3.0
+          title: Wait Timeout Seconds
+          default: 20
+        poll_interval_seconds:
+          type: number
+          maximum: 3.0
+          minimum: 0.1
+          title: Poll Interval Seconds
+          default: 0.35
+      type: object
+      required:
+      - address_text
+      title: SimulatorRunRequest
+    SimulatorRunResponse:
+      properties:
+        report:
+          $ref: '#/components/schemas/ReportRecord'
+        simulation:
+          $ref: '#/components/schemas/SimulationSummary'
+        hazard_ready:
+          type: boolean
+          title: Hazard Ready
+        animation_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Animation Url
+        replay_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Replay Url
+        route:
+          anyOf:
+          - $ref: '#/components/schemas/RouteOutput'
+          - type: 'null'
+        incident:
+          anyOf:
+          - $ref: '#/components/schemas/IncidentRecord'
+          - type: 'null'
+        resource_matches:
+          items:
+            $ref: '#/components/schemas/ResourceMatchRecord'
+          type: array
+          title: Resource Matches
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - report
+      - simulation
+      - hazard_ready
+      - message
+      title: SimulatorRunResponse
+    StatusResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          default: ok
+        app:
+          type: string
+          title: App
+        version:
+          type: string
+          title: Version
+      type: object
+      required:
+      - app
+      - version
+      title: StatusResponse
+    UpdateIncidentStatusRequest:
+      properties:
+        status:
+          $ref: '#/components/schemas/IncidentStatus'
+        note:
+          type: string
+          maxLength: 300
+          title: Note
+          default: ''
+      type: object
+      required:
+      - status
+      title: UpdateIncidentStatusRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

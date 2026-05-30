@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "RouteOutput": {
+      "properties": {
+        "primary_route": {
+          "additionalProperties": true,
+          "title": "Primary Route",
+          "type": "object"
+        },
+        "alternate_routes": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Alternate Routes",
+          "type": "array"
+        },
+        "unsafe_segments": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Unsafe Segments",
+          "type": "array"
+        },
+        "shelter_target": {
+          "additionalProperties": true,
+          "title": "Shelter Target",
+          "type": "object"
+        },
+        "guidance": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Guidance",
+          "type": "array"
+        }
+      },
+      "required": [
+        "primary_route",
+        "alternate_routes",
+        "unsafe_segments",
+        "shelter_target",
+        "guidance"
+      ],
+      "title": "RouteOutput",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "simulation_id": {
+      "title": "Simulation Id",
+      "type": "string"
+    },
+    "route": {
+      "$ref": "#/$defs/RouteOutput"
+    }
+  },
+  "required": [
+    "simulation_id",
+    "route"
+  ],
+  "title": "EvacuationRouteResponse",
+  "type": "object"
+}

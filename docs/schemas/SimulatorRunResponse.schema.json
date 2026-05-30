@@ -1,0 +1,506 @@
+{
+  "$defs": {
+    "GeocodeConfidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ],
+      "title": "GeocodeConfidence",
+      "type": "string"
+    },
+    "IncidentRecord": {
+      "properties": {
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "report_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report Id"
+        },
+        "incident_type": {
+          "$ref": "#/$defs/IncidentType"
+        },
+        "severity": {
+          "$ref": "#/$defs/IncidentSeverity"
+        },
+        "status": {
+          "$ref": "#/$defs/IncidentStatus",
+          "default": "open"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        },
+        "address_text": {
+          "default": "",
+          "title": "Address Text",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "incident_type",
+        "severity",
+        "lat",
+        "lng"
+      ],
+      "title": "IncidentRecord",
+      "type": "object"
+    },
+    "IncidentSeverity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "IncidentSeverity",
+      "type": "string"
+    },
+    "IncidentStatus": {
+      "enum": [
+        "open",
+        "triage",
+        "in_progress",
+        "resolved",
+        "closed"
+      ],
+      "title": "IncidentStatus",
+      "type": "string"
+    },
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    },
+    "ReportInput": {
+      "properties": {
+        "reporter_channel_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Reporter Channel Id",
+          "type": "string"
+        },
+        "address_text": {
+          "maxLength": 255,
+          "minLength": 2,
+          "title": "Address Text",
+          "type": "string"
+        },
+        "incident_type": {
+          "$ref": "#/$defs/IncidentType",
+          "default": "landslide"
+        },
+        "event_time": {
+          "format": "date-time",
+          "title": "Event Time",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reporter_channel_id",
+        "address_text"
+      ],
+      "title": "ReportInput",
+      "type": "object"
+    },
+    "ReportNormalized": {
+      "properties": {
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lng",
+          "type": "number"
+        },
+        "geocode_confidence": {
+          "$ref": "#/$defs/GeocodeConfidence",
+          "default": "unknown"
+        },
+        "admin_area": {
+          "default": "",
+          "title": "Admin Area",
+          "type": "string"
+        },
+        "source": {
+          "default": "mock",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "title": "ReportNormalized",
+      "type": "object"
+    },
+    "ReportRecord": {
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/ReportInput"
+        },
+        "normalized": {
+          "$ref": "#/$defs/ReportNormalized"
+        },
+        "scenario_id": {
+          "default": "mataian_202509",
+          "title": "Scenario Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "input",
+        "normalized"
+      ],
+      "title": "ReportRecord",
+      "type": "object"
+    },
+    "ResourceMatchRecord": {
+      "properties": {
+        "match_id": {
+          "title": "Match Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "matched_resources": {
+          "items": {
+            "$ref": "#/$defs/ResourceUnit"
+          },
+          "title": "Matched Resources",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "match_id",
+        "scenario_id",
+        "incident_id",
+        "request_id",
+        "matched_resources",
+        "rationale"
+      ],
+      "title": "ResourceMatchRecord",
+      "type": "object"
+    },
+    "ResourceType": {
+      "enum": [
+        "rescue_team",
+        "medical_kit",
+        "excavator",
+        "evac_bus",
+        "drone",
+        "food_supply"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    },
+    "ResourceUnit": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "resource_type": {
+          "$ref": "#/$defs/ResourceType"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "capacity": {
+          "default": 0,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "status": {
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "resource_id",
+        "resource_type",
+        "name",
+        "lat",
+        "lng"
+      ],
+      "title": "ResourceUnit",
+      "type": "object"
+    },
+    "RouteOutput": {
+      "properties": {
+        "primary_route": {
+          "additionalProperties": true,
+          "title": "Primary Route",
+          "type": "object"
+        },
+        "alternate_routes": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Alternate Routes",
+          "type": "array"
+        },
+        "unsafe_segments": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Unsafe Segments",
+          "type": "array"
+        },
+        "shelter_target": {
+          "additionalProperties": true,
+          "title": "Shelter Target",
+          "type": "object"
+        },
+        "guidance": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Guidance",
+          "type": "array"
+        }
+      },
+      "required": [
+        "primary_route",
+        "alternate_routes",
+        "unsafe_segments",
+        "shelter_target",
+        "guidance"
+      ],
+      "title": "RouteOutput",
+      "type": "object"
+    },
+    "SimulationStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed"
+      ],
+      "title": "SimulationStatus",
+      "type": "string"
+    },
+    "SimulationSummary": {
+      "properties": {
+        "simulation_id": {
+          "title": "Simulation Id",
+          "type": "string"
+        },
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/SimulationStatus"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "message": {
+          "default": "",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "simulation_id",
+        "report_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "SimulationSummary",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "report": {
+      "$ref": "#/$defs/ReportRecord"
+    },
+    "simulation": {
+      "$ref": "#/$defs/SimulationSummary"
+    },
+    "hazard_ready": {
+      "title": "Hazard Ready",
+      "type": "boolean"
+    },
+    "animation_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Animation Url"
+    },
+    "replay_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Replay Url"
+    },
+    "route": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RouteOutput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "incident": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IncidentRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "resource_matches": {
+      "items": {
+        "$ref": "#/$defs/ResourceMatchRecord"
+      },
+      "title": "Resource Matches",
+      "type": "array"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report",
+    "simulation",
+    "hazard_ready",
+    "message"
+  ],
+  "title": "SimulatorRunResponse",
+  "type": "object"
+}

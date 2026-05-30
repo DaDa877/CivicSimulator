@@ -1,0 +1,54 @@
+{
+  "scenario_id": "mataian_202509",
+  "name": "2025年9月花蓮馬太鞍溪堰塞湖災害情境",
+  "event_date": "2025-09-23",
+  "location": {
+    "county": "花蓮縣",
+    "township": "光復鄉",
+    "river": "馬太鞍溪",
+    "center_lat": 23.6692,
+    "center_lng": 121.4235
+  },
+  "focus_functions": [
+    "call",
+    "analysis",
+    "event_management",
+    "resource_matching",
+    "information_integration"
+  ],
+  "simulation_profile": {
+    "steps": 8,
+    "step_minutes": 5,
+    "grid_radius": 6,
+    "grid_spacing_degrees": 0.0011,
+    "weights": {
+      "terrain_delta": 0.48,
+      "distance_decay": 0.27,
+      "time_expansion": 0.15,
+      "dam_break_factor": 0.1
+    },
+    "phase_factor": {
+      "watch": 0.8,
+      "warning": 1.0,
+      "evacuation": 1.15
+    }
+  },
+  "critical_zones": [
+    {
+      "zone_id": "Z1",
+      "name": "馬太鞍溪下游第一警戒帶",
+      "risk_priority": "high"
+    },
+    {
+      "zone_id": "Z2",
+      "name": "光復鄉河岸聚落帶",
+      "risk_priority": "medium"
+    }
+  ],
+  "references": [
+    "FANCA aerial survey notes",
+    "public rainfall and terrain datasets",
+    "competition scenario narrative"
+  ]
+}
+

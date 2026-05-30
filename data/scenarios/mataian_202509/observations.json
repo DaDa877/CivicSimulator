@@ -1,0 +1,37 @@
+{
+  "scenario_id": "mataian_202509",
+  "timeline": [
+    {
+      "timestamp": "2025-09-23T14:10:00+08:00",
+      "source": "rainfall_station",
+      "event": "高強度降雨持續，河道水位快速上升"
+    },
+    {
+      "timestamp": "2025-09-23T14:50:00+08:00",
+      "source": "field_report",
+      "event": "堰塞湖越頂溢流跡象，建議下游啟動警戒"
+    },
+    {
+      "timestamp": "2025-09-23T16:00:00+08:00",
+      "source": "incident_command",
+      "event": "下游聚落執行預防性撤離"
+    }
+  ],
+  "hazard_markers": [
+    {
+      "marker_id": "HM-001",
+      "type": "landslide_dam",
+      "lat": 23.6885,
+      "lng": 121.4412,
+      "severity": "critical"
+    },
+    {
+      "marker_id": "HM-002",
+      "type": "road_block",
+      "lat": 23.6741,
+      "lng": 121.4319,
+      "severity": "high"
+    }
+  ]
+}
+

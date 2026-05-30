@@ -1,0 +1,55 @@
+{
+  "$defs": {
+    "ResourceType": {
+      "enum": [
+        "rescue_team",
+        "medical_kit",
+        "excavator",
+        "evac_bus",
+        "drone",
+        "food_supply"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "scenario_id": {
+      "default": "mataian_202509",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "resource_type": {
+      "$ref": "#/$defs/ResourceType"
+    },
+    "quantity": {
+      "default": 1,
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Quantity",
+      "type": "integer"
+    },
+    "urgency": {
+      "default": "high",
+      "pattern": "^(low|medium|high|critical)$",
+      "title": "Urgency",
+      "type": "string"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Note",
+      "type": "string"
+    }
+  },
+  "required": [
+    "incident_id",
+    "resource_type"
+  ],
+  "title": "CreateResourceRequest",
+  "type": "object"
+}

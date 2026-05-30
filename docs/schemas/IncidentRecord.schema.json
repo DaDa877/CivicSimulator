@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "IncidentSeverity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "IncidentSeverity",
+      "type": "string"
+    },
+    "IncidentStatus": {
+      "enum": [
+        "open",
+        "triage",
+        "in_progress",
+        "resolved",
+        "closed"
+      ],
+      "title": "IncidentStatus",
+      "type": "string"
+    },
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "report_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Report Id"
+    },
+    "incident_type": {
+      "$ref": "#/$defs/IncidentType"
+    },
+    "severity": {
+      "$ref": "#/$defs/IncidentSeverity"
+    },
+    "status": {
+      "$ref": "#/$defs/IncidentStatus",
+      "default": "open"
+    },
+    "lat": {
+      "title": "Lat",
+      "type": "number"
+    },
+    "lng": {
+      "title": "Lng",
+      "type": "number"
+    },
+    "address_text": {
+      "default": "",
+      "title": "Address Text",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "incident_id",
+    "scenario_id",
+    "incident_type",
+    "severity",
+    "lat",
+    "lng"
+  ],
+  "title": "IncidentRecord",
+  "type": "object"
+}

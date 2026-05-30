@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "ResourceMatchRecord": {
+      "properties": {
+        "match_id": {
+          "title": "Match Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "matched_resources": {
+          "items": {
+            "$ref": "#/$defs/ResourceUnit"
+          },
+          "title": "Matched Resources",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "match_id",
+        "scenario_id",
+        "incident_id",
+        "request_id",
+        "matched_resources",
+        "rationale"
+      ],
+      "title": "ResourceMatchRecord",
+      "type": "object"
+    },
+    "ResourceRequestRecord": {
+      "properties": {
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "resource_type": {
+          "$ref": "#/$defs/ResourceType"
+        },
+        "quantity": {
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "urgency": {
+          "title": "Urgency",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "scenario_id",
+        "incident_id",
+        "resource_type",
+        "quantity",
+        "urgency"
+      ],
+      "title": "ResourceRequestRecord",
+      "type": "object"
+    },
+    "ResourceType": {
+      "enum": [
+        "rescue_team",
+        "medical_kit",
+        "excavator",
+        "evac_bus",
+        "drone",
+        "food_supply"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    },
+    "ResourceUnit": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "resource_type": {
+          "$ref": "#/$defs/ResourceType"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "capacity": {
+          "default": 0,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "status": {
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "resource_id",
+        "resource_type",
+        "name",
+        "lat",
+        "lng"
+      ],
+      "title": "ResourceUnit",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "request": {
+      "$ref": "#/$defs/ResourceRequestRecord"
+    },
+    "match": {
+      "$ref": "#/$defs/ResourceMatchRecord"
+    }
+  },
+  "required": [
+    "request",
+    "match"
+  ],
+  "title": "ResourceMatchResponse",
+  "type": "object"
+}

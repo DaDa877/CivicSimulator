@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "IncidentSeverity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "IncidentSeverity",
+      "type": "string"
+    },
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "scenario_id": {
+      "default": "mataian_202509",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "report_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Report Id"
+    },
+    "incident_type": {
+      "$ref": "#/$defs/IncidentType",
+      "default": "landslide"
+    },
+    "severity": {
+      "$ref": "#/$defs/IncidentSeverity",
+      "default": "medium"
+    },
+    "lat": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Lat",
+      "type": "number"
+    },
+    "lng": {
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Lng",
+      "type": "number"
+    },
+    "address_text": {
+      "default": "",
+      "maxLength": 255,
+      "title": "Address Text",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Description",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "lat",
+    "lng"
+  ],
+  "title": "CreateIncidentRequest",
+  "type": "object"
+}

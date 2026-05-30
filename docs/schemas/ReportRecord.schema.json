@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "GeocodeConfidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ],
+      "title": "GeocodeConfidence",
+      "type": "string"
+    },
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    },
+    "ReportInput": {
+      "properties": {
+        "reporter_channel_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Reporter Channel Id",
+          "type": "string"
+        },
+        "address_text": {
+          "maxLength": 255,
+          "minLength": 2,
+          "title": "Address Text",
+          "type": "string"
+        },
+        "incident_type": {
+          "$ref": "#/$defs/IncidentType",
+          "default": "landslide"
+        },
+        "event_time": {
+          "format": "date-time",
+          "title": "Event Time",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reporter_channel_id",
+        "address_text"
+      ],
+      "title": "ReportInput",
+      "type": "object"
+    },
+    "ReportNormalized": {
+      "properties": {
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lng",
+          "type": "number"
+        },
+        "geocode_confidence": {
+          "$ref": "#/$defs/GeocodeConfidence",
+          "default": "unknown"
+        },
+        "admin_area": {
+          "default": "",
+          "title": "Admin Area",
+          "type": "string"
+        },
+        "source": {
+          "default": "mock",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "title": "ReportNormalized",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "report_id": {
+      "title": "Report Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "input": {
+      "$ref": "#/$defs/ReportInput"
+    },
+    "normalized": {
+      "$ref": "#/$defs/ReportNormalized"
+    },
+    "scenario_id": {
+      "default": "mataian_202509",
+      "title": "Scenario Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_id",
+    "input",
+    "normalized"
+  ],
+  "title": "ReportRecord",
+  "type": "object"
+}

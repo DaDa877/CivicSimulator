@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "reporter_channel_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Reporter Channel Id",
+      "type": "string"
+    },
+    "address_text": {
+      "maxLength": 255,
+      "minLength": 2,
+      "title": "Address Text",
+      "type": "string"
+    },
+    "incident_type": {
+      "$ref": "#/$defs/IncidentType",
+      "default": "landslide"
+    },
+    "event_time": {
+      "format": "date-time",
+      "title": "Event Time",
+      "type": "string"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reporter_channel_id",
+    "address_text"
+  ],
+  "title": "ReportInput",
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "report_id": {
+      "minLength": 4,
+      "title": "Report Id",
+      "type": "string"
+    },
+    "rainfall_level": {
+      "default": "moderate",
+      "pattern": "^(light|moderate|heavy)$",
+      "title": "Rainfall Level",
+      "type": "string"
+    },
+    "scenario_id": {
+      "default": "mataian_202509",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "event_phase": {
+      "default": "warning",
+      "pattern": "^(watch|warning|evacuation)$",
+      "title": "Event Phase",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_id"
+  ],
+  "title": "CreateSimulationRequest",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "scenario": {
+      "additionalProperties": true,
+      "title": "Scenario",
+      "type": "object"
+    },
+    "datasets": {
+      "additionalProperties": true,
+      "title": "Datasets",
+      "type": "object"
+    }
+  },
+  "required": [
+    "scenario",
+    "datasets"
+  ],
+  "title": "ScenarioDetailResponse",
+  "type": "object"
+}

@@ -1,0 +1,495 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>土石流模擬結果</title>
+  <style>
+    :root {
+      --bg: #f3f8f6;
+      --card: #ffffff;
+      --ink: #16333a;
+      --muted: #567077;
+      --line: #d5e3df;
+      --accent: #0f7f71;
+      --accent2: #0ea18a;
+      --danger: #c6474e;
+      --warn: #df8b25;
+      --safe: #e9f6f4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1000px 480px at 0% 0%, #edf7ff 0%, transparent 60%),
+                  linear-gradient(140deg, #f4faf8, var(--bg));
+    }
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid #fff;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px #3c5f5a1f;
+      overflow: hidden;
+    }
+    .head {
+      grid-column: 1 / -1;
+      padding: 16px 18px;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .02em; }
+    .sub { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .left {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfffe;
+    }
+    .k { font-size: 12px; color: var(--muted); }
+    .v { font-size: 15px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #e8f7f3;
+      color: #0f6f63;
+      border: 1px solid #bee5db;
+    }
+    .link-list { display: grid; gap: 8px; }
+    .link-list a {
+      text-decoration: none;
+      color: #0f6e82;
+      font-weight: 700;
+      background: #f2f9ff;
+      border: 1px solid #d8eaf8;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .link-list a:hover { filter: brightness(0.98); }
+    .tip {
+      background: var(--safe);
+      border: 1px solid #d4ece8;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .map-panel {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 680px;
+    }
+    .toolbar {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid #c5dad5;
+      background: #edf7f4;
+      color: #17484f;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(0.98); }
+    .primary {
+      border: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: white;
+    }
+    .range-wrap {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    #stepRange { width: 100%; }
+    #map { width: 100%; height: 100%; min-height: 560px; }
+    #fallback {
+      display: none;
+      padding: 14px;
+      margin: 12px;
+      border: 1px dashed #d2c796;
+      border-radius: 10px;
+      background: #fff8dd;
+      color: #6f5a00;
+      font-size: 13px;
+    }
+    .log {
+      font-size: 12px;
+      color: #2f5058;
+      background: #f1f8fb;
+      border: 1px solid #d8e8ef;
+      border-radius: 8px;
+      padding: 8px;
+      white-space: pre-wrap;
+      min-height: 66px;
+      font-family: Consolas, "IBM Plex Mono", monospace;
+    }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      .map-panel { min-height: 520px; }
+      #map { min-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel head">
+      <h1>馬太鞍溪土石流模擬結果</h1>
+      <div class="sub">LINE 通報後可直接查看風險擴散、撤離路線與動畫結果</div>
+    </section>
+
+    <section class="panel left">
+      <div class="card">
+        <div class="k">模擬編號</div>
+        <div class="v" id="simId">-</div>
+      </div>
+      <div class="card">
+        <div class="k">通報編號</div>
+        <div class="v" id="reportId">-</div>
+      </div>
+      <div class="card">
+        <div class="k">模擬狀態</div>
+        <div class="v"><span class="status-pill" id="statusPill">讀取中</span></div>
+      </div>
+      <div class="card">
+        <div class="k">時間步數</div>
+        <div class="v" id="stepCount">0</div>
+      </div>
+      <div class="tip" id="guidance">尚未載入撤離建議。</div>
+      <div class="link-list" id="links"></div>
+      <div class="log" id="log">初始化中...</div>
+    </section>
+
+    <section class="panel map-panel">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <button class="btn" id="roadmapBtn" type="button">Roadmap</button>
+          <button class="btn" id="terrainBtn" type="button">Terrain</button>
+          <button class="btn" id="satelliteBtn" type="button">Satellite</button>
+          <button class="btn" id="fitBtn" type="button">重新置中</button>
+        </div>
+        <div class="toolbar-row range-wrap">
+          <span>時間步</span>
+          <input id="stepRange" type="range" min="0" max="0" value="0" />
+          <strong id="stepLabel">0</strong>
+        </div>
+      </div>
+      <div id="fallback"></div>
+      <div id="map"></div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const simulationId = (params.get("simulation_id") || "").trim();
+
+    const simIdEl = document.getElementById("simId");
+    const reportIdEl = document.getElementById("reportId");
+    const statusPillEl = document.getElementById("statusPill");
+    const stepCountEl = document.getElementById("stepCount");
+    const guidanceEl = document.getElementById("guidance");
+    const linksEl = document.getElementById("links");
+    const logEl = document.getElementById("log");
+    const stepRangeEl = document.getElementById("stepRange");
+    const stepLabelEl = document.getElementById("stepLabel");
+    const fallbackEl = document.getElementById("fallback");
+    const mapEl = document.getElementById("map");
+
+    let gm = null;
+    let map = null;
+    let hazardFeatures = [];
+    let routeData = null;
+    let hazardPolygons = [];
+    let primaryRoute = null;
+    let altRoutes = [];
+    let mapCenter = { lat: 23.6692, lng: 121.4235 };
+
+    const riskColors = {
+      high: "#c6474e",
+      medium: "#df8b25",
+      low: "#f2cf5b",
+    };
+
+    function setLog(message) {
+      logEl.textContent = message;
+    }
+
+    function showFallback(message) {
+      fallbackEl.style.display = "block";
+      fallbackEl.textContent = message;
+    }
+
+    async function fetchJson(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} - ${url}`);
+      }
+      return resp.json();
+    }
+
+    function updateStatusPill(statusText) {
+      statusPillEl.textContent = statusText;
+      if (statusText === "done") {
+        statusPillEl.style.background = "#e8f7f3";
+        statusPillEl.style.color = "#0f6f63";
+      } else if (statusText === "failed") {
+        statusPillEl.style.background = "#fdebec";
+        statusPillEl.style.color = "#9a1e33";
+      } else {
+        statusPillEl.style.background = "#fff4dd";
+        statusPillEl.style.color = "#7f5d00";
+      }
+    }
+
+    function setLinks() {
+      linksEl.innerHTML = "";
+      const links = [
+        { label: "模擬狀態 JSON", href: `/v1/simulations/${simulationId}` },
+        { label: "風險圖層 GeoJSON", href: `/v1/simulations/${simulationId}/hazard` },
+        { label: "風險圖層 CSV", href: `/v1/simulations/${simulationId}/hazard.csv` },
+        { label: "撤離路線 JSON", href: `/v1/simulations/${simulationId}/evacuation-route` },
+        { label: "動畫結果", href: `/v1/simulations/${simulationId}/animation` },
+      ];
+      for (const item of links) {
+        const a = document.createElement("a");
+        a.href = item.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.label;
+        linksEl.appendChild(a);
+      }
+    }
+
+    function loadGoogleMaps(apiKey) {
+      return new Promise((resolve, reject) => {
+        if (window.google?.maps) {
+          resolve(window.google.maps);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve(window.google.maps);
+        script.onerror = () => reject(new Error("Google Maps 載入失敗"));
+        document.head.appendChild(script);
+      });
+    }
+
+    function initMap(configCenter, mapId) {
+      mapCenter = configCenter || mapCenter;
+      map = new gm.Map(mapEl, {
+        center: mapCenter,
+        zoom: 13,
+        mapTypeId: "terrain",
+        mapTypeControl: true,
+        streetViewControl: false,
+        fullscreenControl: true,
+        ...(mapId ? { mapId } : {}),
+      });
+    }
+
+    function clearHazard() {
+      for (const polygon of hazardPolygons) polygon.setMap(null);
+      hazardPolygons = [];
+    }
+
+    function clearRoute() {
+      if (primaryRoute) primaryRoute.setMap(null);
+      primaryRoute = null;
+      for (const poly of altRoutes) poly.setMap(null);
+      altRoutes = [];
+    }
+
+    function drawHazardStep(step) {
+      if (!map || !gm) return;
+      clearHazard();
+      const features = hazardFeatures.filter((f) => Number(f.properties?.time_step) === Number(step));
+      for (const feature of features) {
+        const ring = feature.geometry?.coordinates?.[0] || [];
+        const level = feature.properties?.risk_level || "low";
+        const path = ring.map(([lng, lat]) => ({ lat, lng }));
+        const polygon = new gm.Polygon({
+          map,
+          paths: path,
+          strokeColor: "#2f4a57",
+          strokeOpacity: 0.75,
+          strokeWeight: 1,
+          fillColor: riskColors[level] || riskColors.low,
+          fillOpacity: 0.42,
+          clickable: false,
+        });
+        hazardPolygons.push(polygon);
+      }
+      stepLabelEl.textContent = String(step);
+    }
+
+    function drawRoute() {
+      if (!map || !gm || !routeData?.primary_route?.geometry?.coordinates?.length) return;
+      clearRoute();
+
+      const mainPath = routeData.primary_route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
+      primaryRoute = new gm.Polyline({
+        map,
+        path: mainPath,
+        strokeColor: "#0f6ea4",
+        strokeOpacity: 1,
+        strokeWeight: 4,
+      });
+
+      for (const alt of routeData.alternate_routes || []) {
+        const coords = alt.geometry?.coordinates || [];
+        if (!coords.length) continue;
+        const polyline = new gm.Polyline({
+          map,
+          path: coords.map(([lng, lat]) => ({ lat, lng })),
+          strokeColor: "#178b85",
+          strokeOpacity: 0.85,
+          strokeWeight: 2,
+        });
+        altRoutes.push(polyline);
+      }
+    }
+
+    function fitToData() {
+      if (!map || !gm) return;
+      const bounds = new gm.LatLngBounds();
+      let hasPoint = false;
+
+      for (const f of hazardFeatures) {
+        const ring = f.geometry?.coordinates?.[0] || [];
+        for (const [lng, lat] of ring) {
+          bounds.extend({ lat, lng });
+          hasPoint = true;
+        }
+      }
+
+      const mainRouteCoords = routeData?.primary_route?.geometry?.coordinates || [];
+      for (const [lng, lat] of mainRouteCoords) {
+        bounds.extend({ lat, lng });
+        hasPoint = true;
+      }
+
+      if (hasPoint) {
+        map.fitBounds(bounds, 48);
+      } else {
+        map.setCenter(mapCenter);
+        map.setZoom(13);
+      }
+    }
+
+    async function bootstrap() {
+      if (!simulationId) {
+        setLog("缺少 simulation_id，請從 LINE 連結重新開啟。\n格式：.../simulator/results.html?simulation_id=sim_xxx");
+        showFallback("找不到 simulation_id 參數，無法顯示模擬結果。");
+        return;
+      }
+
+      simIdEl.textContent = simulationId;
+      setLinks();
+      setLog("讀取模擬資料中...");
+
+      try {
+        const [summary, hazardResp, routeResp, config] = await Promise.all([
+          fetchJson(`/v1/simulations/${simulationId}`),
+          fetchJson(`/v1/simulations/${simulationId}/hazard`),
+          fetchJson(`/v1/simulations/${simulationId}/evacuation-route`),
+          fetchJson("/v1/simulator/config"),
+        ]);
+
+        reportIdEl.textContent = summary.report_id || "-";
+        updateStatusPill(summary.status || "unknown");
+
+        hazardFeatures = hazardResp.feature_collection?.features || [];
+        routeData = routeResp.route || null;
+
+        const guidance = routeData?.guidance?.length
+          ? routeData.guidance.join("\n")
+          : "目前沒有可用撤離建議。";
+        guidanceEl.textContent = guidance;
+
+        const stepSet = [...new Set(hazardFeatures.map((f) => Number(f.properties?.time_step)))].sort((a, b) => a - b);
+        stepCountEl.textContent = String(stepSet.length);
+        stepRangeEl.min = "0";
+        stepRangeEl.max = String(Math.max(0, stepSet.length - 1));
+        stepRangeEl.value = "0";
+
+        if (!config.google_maps_enabled || !config.google_maps_api_key) {
+          showFallback("目前未設定 GOOGLE_MAPS_API_KEY，已改以 JSON 連結提供結果。設定後重新整理可顯示地圖。");
+          mapEl.style.display = "none";
+          setLog("地圖未啟用：缺少 Google Maps API Key。");
+          return;
+        }
+
+        gm = await loadGoogleMaps(config.google_maps_api_key);
+        initMap(config.default_center, config.google_maps_map_id);
+
+        if (stepSet.length) {
+          drawHazardStep(stepSet[0]);
+        }
+        drawRoute();
+        fitToData();
+
+        stepRangeEl.addEventListener("input", () => {
+          const idx = Number(stepRangeEl.value);
+          drawHazardStep(stepSet[idx] ?? 0);
+        });
+
+        document.getElementById("roadmapBtn").addEventListener("click", () => map?.setMapTypeId("roadmap"));
+        document.getElementById("terrainBtn").addEventListener("click", () => map?.setMapTypeId("terrain"));
+        document.getElementById("satelliteBtn").addEventListener("click", () => map?.setMapTypeId("satellite"));
+        document.getElementById("fitBtn").addEventListener("click", fitToData);
+
+        try {
+          const animation = await fetchJson(`/v1/simulations/${simulationId}/animation`);
+          if (animation?.animation_url) {
+            const a = document.createElement("a");
+            a.href = animation.animation_url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "開啟動畫 GIF";
+            linksEl.prepend(a);
+          }
+        } catch (_) {
+          // Animation is optional in this page.
+        }
+
+        setLog(`載入完成\nstatus=${summary.status}\nfeatures=${hazardFeatures.length}`);
+      } catch (err) {
+        setLog(`載入失敗：${err.message}`);
+        showFallback("資料讀取失敗，請確認 simulation_id 是否正確，或稍後再試。");
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

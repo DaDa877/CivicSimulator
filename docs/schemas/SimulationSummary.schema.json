@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "SimulationStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed"
+      ],
+      "title": "SimulationStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "simulation_id": {
+      "title": "Simulation Id",
+      "type": "string"
+    },
+    "report_id": {
+      "title": "Report Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/SimulationStatus"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "message": {
+      "default": "",
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "simulation_id",
+    "report_id",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "SimulationSummary",
+  "type": "object"
+}

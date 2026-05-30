@@ -1,0 +1,19 @@
+{
+  "properties": {
+    "simulation_id": {
+      "title": "Simulation Id",
+      "type": "string"
+    },
+    "replay": {
+      "additionalProperties": true,
+      "title": "Replay",
+      "type": "object"
+    }
+  },
+  "required": [
+    "simulation_id",
+    "replay"
+  ],
+  "title": "SimulationReplayResponse",
+  "type": "object"
+}

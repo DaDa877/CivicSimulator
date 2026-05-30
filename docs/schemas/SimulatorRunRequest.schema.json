@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "IncidentType": {
+      "enum": [
+        "landslide",
+        "flood",
+        "road_block",
+        "barrier_lake",
+        "other"
+      ],
+      "title": "IncidentType",
+      "type": "string"
+    },
+    "ResourceType": {
+      "enum": [
+        "rescue_team",
+        "medical_kit",
+        "excavator",
+        "evac_bus",
+        "drone",
+        "food_supply"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "reporter_channel_id": {
+      "default": "simulator-ui",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Reporter Channel Id",
+      "type": "string"
+    },
+    "address_text": {
+      "maxLength": 255,
+      "minLength": 2,
+      "title": "Address Text",
+      "type": "string"
+    },
+    "incident_type": {
+      "$ref": "#/$defs/IncidentType",
+      "default": "barrier_lake"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+    },
+    "scenario_id": {
+      "default": "mataian_202509",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "rainfall_level": {
+      "default": "moderate",
+      "pattern": "^(light|moderate|heavy)$",
+      "title": "Rainfall Level",
+      "type": "string"
+    },
+    "event_phase": {
+      "default": "warning",
+      "pattern": "^(watch|warning|evacuation)$",
+      "title": "Event Phase",
+      "type": "string"
+    },
+    "auto_create_incident": {
+      "default": true,
+      "title": "Auto Create Incident",
+      "type": "boolean"
+    },
+    "auto_match_resource_types": {
+      "items": {
+        "$ref": "#/$defs/ResourceType"
+      },
+      "title": "Auto Match Resource Types",
+      "type": "array"
+    },
+    "wait_timeout_seconds": {
+      "default": 20,
+      "maximum": 120,
+      "minimum": 3,
+      "title": "Wait Timeout Seconds",
+      "type": "integer"
+    },
+    "poll_interval_seconds": {
+      "default": 0.35,
+      "maximum": 3.0,
+      "minimum": 0.1,
+      "title": "Poll Interval Seconds",
+      "type": "number"
+    }
+  },
+  "required": [
+    "address_text"
+  ],
+  "title": "SimulatorRunRequest",
+  "type": "object"
+}
